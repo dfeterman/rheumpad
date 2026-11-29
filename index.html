@@ -64,6 +64,15 @@
   .chip.cat.on{background:var(--accent); color:#fff;}
 
   .cardgrid{display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:12px;}
+  #search-grid{display:block; max-width:860px;}
+  #search-grid .card.srow{display:grid; grid-template-columns:128px 1fr auto; column-gap:12px; align-items:baseline; padding:9px 14px; margin-bottom:6px; min-height:0;}
+  #search-grid .card.srow h3{margin:0; font-size:.95rem;}
+  #search-grid .card.srow .stag{color:var(--accent); font-weight:600; font-size:.82rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; text-transform:none; letter-spacing:0;}
+  #search-grid .card.srow .skind{color:var(--muted); font-size:.74rem; white-space:nowrap;}
+  #search-grid .card.srow .preview{grid-column:2 / 4; margin:2px 0 0; font-size:.8rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  #search-grid .card.srow.sel{border-color:var(--accent); background:var(--accent-soft); box-shadow:0 0 0 2px var(--accent-soft);}
+  #search-hint{font-size:.78rem; color:var(--muted); margin:0 0 10px;}
+  @media (max-width:640px){ #search-grid .card.srow{grid-template-columns:1fr auto;} #search-grid .card.srow .stag{grid-column:1 / 3;} #search-grid .card.srow .preview{grid-column:1 / 3;} }
   .card{background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
     padding:14px 16px; box-shadow:var(--shadow); cursor:pointer; transition:all .12s; position:relative;}
   .card:hover{border-color:var(--accent); transform:translateY(-1px);}
@@ -74,6 +83,12 @@
     -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;}
   .card .star{position:absolute; top:10px; right:12px; font-size:1rem; color:#d8ccbc; background:none; border:none; padding:2px;}
   .card .star.faved{color:#f59e0b;}
+  .card .hidebtn{position:absolute; bottom:8px; right:10px; font-size:.7rem; color:var(--muted); background:#fff; border:1px solid var(--line); border-radius:999px; padding:1px 9px; opacity:0; transition:opacity .12s;}
+  .card:hover .hidebtn, .card .hidebtn:focus{opacity:1;}
+  .card .hidebtn:hover{color:var(--ink); border-color:var(--accent);}
+  .hid-head{font-size:.78rem; font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); margin:12px 0 4px;}
+  .hid-sub{margin:18px 0 4px; font-size:.95rem;}
+  .hid-list .ct, .use-never .ct, .use-top .ct{max-width:55%; text-align:right; padding-right:10px;}
   .card .star:hover{color:#f59e0b;}
   .catrow{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px;}
   h2.sect{font-size:1.05rem; margin:18px 0 10px;}
@@ -93,6 +108,9 @@
     border-radius:4px 4px 0 0; padding:2px 7px; min-width:70px; outline:none;}
   .filled select{border:1.5px solid var(--accent); background:var(--accent-soft); border-radius:6px; padding:2px 6px; outline:none; max-width:100%; text-overflow:ellipsis;}
   .modal-actions{display:flex; gap:8px; justify-content:flex-end; margin-top:14px; flex-wrap:wrap;}
+  .fl-tools{display:flex; gap:6px; flex-wrap:wrap; margin:0 0 8px;}
+  .fl-tools:empty{display:none;}
+  .fl-lines{border:1px dashed var(--line); border-radius:10px; padding:10px 12px; margin:0 0 10px; background:#fff;}
 
   #toast{position:fixed; bottom:26px; left:50%; transform:translateX(-50%) translateY(20px);
     background:var(--ink); color:#fff; padding:9px 20px; border-radius:999px; font-size:.85rem;
@@ -247,17 +265,6 @@
   .statinput:focus{border-bottom-color:var(--accent);}
 
   /* Quick launcher */
-  #qwrap{position:fixed; inset:0; background:rgba(30,36,50,.35); z-index:150; display:none;
-    align-items:flex-start; justify-content:center; padding-top:12vh;}
-  #qwrap.open{display:flex;}
-  #qbox{background:#fff; border-radius:12px; width:min(560px,92vw); box-shadow:0 10px 40px rgba(30,36,50,.3); overflow:hidden;}
-  #qinput{width:100%; border:none; outline:none; padding:14px 18px; font-size:1.05rem; border-bottom:1px solid var(--line);}
-  #qlist{max-height:320px; overflow-y:auto;}
-  .qrow{padding:9px 18px; display:flex; gap:10px; align-items:baseline; cursor:pointer; font-size:.92rem;}
-  .qrow.sel{background:var(--accent-soft);}
-  .qrow .qdot{color:var(--accent); font-weight:600; min-width:92px;}
-  .qrow .qkind{margin-left:auto; color:var(--muted); font-size:.75rem;}
-  #qhint{padding:8px 18px; color:var(--muted); font-size:.75rem; border-top:1px solid var(--line);}
 
   /* Drug cards */
   .drugblock{margin-bottom:10px;}
@@ -362,9 +369,9 @@
 <body>
 
 <header class="app">
-  <div class="brand"><h1>Rheum<span class="pad">Pad</span></h1><small>charting companion · no PHI · <b id="buildstamp">v7.2</b></small></div>
+  <div class="brand"><h1>Rheum<span class="pad">Pad</span></h1><small>charting companion · no PHI · <b id="buildstamp">v7.4</b></small></div>
   <div class="searchwrap"><span class="mag">&#128269;</span>
-    <input id="globalsearch" type="text" placeholder="Search phrases, templates, lists… (like typing a dot phrase)">
+    <input id="globalsearch" type="text" autocomplete="off" placeholder="Search everything: phrases, handouts, tools, codes. Press . to start">
   </div>
   <div class="hdr-actions">
     <button class="btn small" title="How RheumPad works" onclick="App.help()">?</button>
@@ -844,6 +851,11 @@
       <button class="btn small" style="margin-top:8px" onclick="Tabs.showAll()">Show every tab</button>
     </div>
     <div class="set-block">
+      <h3>Hidden and unused items</h3>
+      <p class="hint">Hover a phrase, handout, or template card and click Hide to take it out of the tabs and search. Hiding deletes nothing, holds through updates, and saves in this browser. Deleting an item in the lists further down is permanent for this browser, and a deleted built-in item no longer returns after an update.</p>
+      <div id="set-hidden"></div>
+    </div>
+    <div class="set-block">
       <h3>Your signature</h3>
       <p class="hint">Type your signature once. Every note, letter, and attestation that ends in a signature uses it, including the modular follow-up and consult notes and all prior authorization letters. Leave it blank and notes print <code class="syn">[your name and credentials]</code> instead.</p>
       <div class="ed-form" style="max-width:420px; margin-top:6px;">
@@ -938,7 +950,7 @@
 
     <div class="set-block">
       <h3>The three things worth learning first</h3>
-      <p class="hint"><b>1. The quick launcher.</b> Press the period key or Ctrl+K from anywhere. Type a dot phrase like .mtxstart, or any name. Arrow keys move, Enter copies or opens it. Phrases with no blanks copy straight to your clipboard.</p>
+      <p class="hint"><b>1. One search for everything.</b> Press the period key, the slash key, or Ctrl+K from anywhere, or click the search box. Type a dot phrase like .mtxstart, a name, a calculator like das28, or a tool like taper. Arrow keys move, Enter opens or copies the highlighted row. Phrases with no blanks copy straight to your clipboard.</p>
       <p class="hint"><b>2. The modular notes.</b> Note Templates, Modular Notes. Open Follow-Up Note or New Consult Note, pick a disease from the dropdown at the top, and the assessment, interval history, serologies, focused exam, and labs rewrite themselves for that disease. Pick nothing for a plain generic note. The SECTIONS chips underneath hide the parts you do not use, and hidden sections stay out of Copy full note.</p>
       <p class="hint"><b>3. Blanks.</b> Anywhere you write your own text: <code class="syn">{dose}</code> makes a fill-in box, <code class="syn">{severity:mild|moderate|severe}</code> makes a dropdown, <code class="syn">***</code> makes a plain blank. Boxes you leave empty copy as <code class="syn">***</code> so you spot them in the note.</p>
     </div>
@@ -959,13 +971,6 @@
 </main>
 
 <div id="overlay" onclick="if(event.target===this)App.closeModal()"><div id="modal"></div></div>
-<div id="qwrap" onclick="if(event.target===this)Launcher.close()">
-  <div id="qbox">
-    <input id="qinput" placeholder="Type a dot phrase or name&hellip;" autocomplete="off">
-    <div id="qlist"></div>
-    <div id="qhint">&uarr;&darr; to choose &middot; Enter to copy or fill &middot; Esc to close &middot; open anytime with . or Ctrl+K</div>
-  </div>
-</div>
 <div id="toast">Copied</div>
 <div id="printsheet"><h1 id="pr-title"></h1><div class="clin" id="pr-clinic"></div><pre id="pr-body"></pre><div class="foot" id="pr-foot"></div>
 <div id="pr-cut"><span>cut here</span></div>
@@ -4538,6 +4543,8 @@ Sincerely,`}
 DEFAULT_DATA.phrases = DEFAULT_DATA.phrases.concat([
 {id:"p-mskabn", name:"MSK exam by region, standardized", dot:".mskabn", cat:"Exam & ROS", body:
 `MSK exam:
+Neck: {neck:+full range of motion, nontender|reduced rotation^full rotation|reduced extension^full extension|reduced flexion^full flexion|paraspinal tenderness^no paraspinal tenderness|pain at the end of range^no pain at the end of range}.
+Jaw: {jaw:+TMJs nontender, full mouth opening|@ TMJ tenderness^no @ TMJ tenderness|@ TMJ click or crepitus^no @ TMJ click or crepitus|reduced mouth opening^full mouth opening}.
 Shoulders: {shoulders:=shoulder -swell normalrom|painful arc|subacromial tenderness|crepitus}
 Elbows: {elbows:=elbow normalrom|lateral epicondyle tenderness^no lateral or medial epicondyle tenderness|medial epicondyle tenderness^no lateral or medial epicondyle tenderness|olecranon bursitis|loss of full extension|rheumatoid nodule}
 Wrists: {wrists:=wrist -rom|extensor tenosynovitis|Tinel and Phalen positive}
@@ -4554,6 +4561,8 @@ Modified Schober: {schober:omit this line|under 3 cm|3 cm|3.5 cm|4 cm|4.5 cm|5 c
 Entheses: {enth:+no entheseal tenderness|omit this line|@ lateral epicondyle tenderness^no @ lateral epicondyle tenderness|@ greater trochanter tenderness^no @ greater trochanter tenderness|@ iliac crest tenderness^no @ iliac crest tenderness|costochondral tenderness^no costochondral tenderness|@ Achilles insertion tenderness^no @ Achilles insertion tenderness|@ plantar fascia tenderness^no @ plantar fascia tenderness}.
 Strength: {strength:+omit this line|5/5 proximally and distally|4/5 proximal weakness, symmetric^no proximal weakness|4/5 hip flexor weakness^no hip flexor weakness|4/5 shoulder abduction weakness^no shoulder abduction weakness|unable to rise from a chair without using the arms^rises from a chair without using the arms|3/5 proximal weakness^no proximal weakness}.
 Gait: {gait:+omit this line|normal|antalgic^not antalgic|antalgic, favoring the @|uses a cane^no assistive device|uses a walker^no assistive device|waddling^not waddling}.
+Skin: {skin:+no rash, nodules, or tophi|psoriatic plaques^no psoriatic plaques|rheumatoid nodules^no rheumatoid nodules|tophi^no tophi|malar rash^no malar rash|digital ulcers^no digital ulcers|sclerodactyly^no sclerodactyly|livedo^no livedo|palpable purpura^no purpura}.
+Nails: {nails:+no pitting or onycholysis|nail pitting^no nail pitting|onycholysis^no onycholysis|periungual erythema^no periungual erythema|splinter hemorrhages^no splinter hemorrhages}.
 {joint counts:%} {additional findings}`}
 ]);
 
@@ -5943,7 +5952,7 @@ Counseled the patient: {tell:that this medicine has done real work for them, tha
 Follow-up: {fu:4 weeks into the taper|6 to 8 weeks|3 months|sooner for any symptom return, fever, or inability to take the tablets}.`}
 ]);
 })();
-(function(){ DEFAULT_DATA.version = 45; })();
+(function(){ DEFAULT_DATA.version = 46; })();
 // ====================== CORE ======================
 const KEY = "rheumpad_v1";
 let DATA, FAVS, PRECHART, META = {};
@@ -6015,7 +6024,9 @@ function loadState(){
       ["phrases","templates","picklists","instructions","drugs","codes"].forEach(coll=>{
         if (!DATA[coll]) DATA[coll] = [];
         const have = new Set(DATA[coll].map(x=>x.id));
-        DEFAULT_DATA[coll].forEach(item=>{ if (!have.has(item.id)) DATA[coll].push(JSON.parse(JSON.stringify(item))); });
+        // an item the user deleted in Settings is on the META.gone list and is never seeded back
+        const gone = META.gone || [];
+        DEFAULT_DATA[coll].forEach(item=>{ if (!have.has(item.id) && gone.indexOf(coll + ":" + item.id) < 0) DATA[coll].push(JSON.parse(JSON.stringify(item))); });
       });
       DEFAULT_DATA.instructions.forEach(d=>{
         const s = DATA.instructions.find(x=>x.id===d.id);
@@ -6180,6 +6191,13 @@ function loadState(){
         const cur = (DATA.phrases || []).find(x=>x.id === "r-fibro");
         const def = DEFAULT_DATA.phrases.find(x=>x.id === "r-fibro");
         if (cur && def && typeof cur.body === "string" && CARD_HASH(cur.body) === "1l2t8wz") cur.body = def.body;
+      }
+      // v45 -> v46: the standardized exam gained four optional lines (Neck, Jaw, Skin, Nails) that
+      // start hidden. Replaced only when the stored body still hashes to the v6.9 text.
+      if ((stored.seededVersion || 1) < 46) {
+        const cur = (DATA.phrases || []).find(x=>x.id === "p-mskabn");
+        const def = DEFAULT_DATA.phrases.find(x=>x.id === "p-mskabn");
+        if (cur && def && typeof cur.body === "string" && CARD_HASH(cur.body) === "4bch0d") cur.body = def.body;
       }
       // v44 -> v45: each referral note gained one plain teaching pearl as its last line. Replaced only
       // when the stored body still hashes to the v7.1 text.
@@ -6540,6 +6558,19 @@ function regionWidget(label, opts){
     if (sameState()) return r.text.replace(/^right /, "bilateral ").replace(numbered ? /^$/ : new RegExp("^bilateral " + noun + " "), "bilateral " + RX.plural(noun) + " ").replace(/, remaining right /, ", remaining ") + ".";
     return r.text + "; " + l.text + ".";
   };
+  // state for "My standard": every segment and chip, never the typed joint numbers
+  box._get = ()=>{ const pack = st=>({tender:st.tender, swell:st.swell, rom:st.rom, extras:[...st.extras], negs:[...st.negs]}); return {R:pack(state.R), L:pack(state.L), ne:state.notExamined}; };
+  box._set = v=>{
+    if (!v) return;
+    const okv = (list, x, d)=>list.some(k=>k[0] === x) ? x : d;
+    ["R","L"].forEach(sd=>{
+      const x = v[sd] || {};
+      const known = e=>extras.some(k=>k.pos === e);
+      state[sd] = { tender:okv(RX.TENDER, x.tender, "none"), swell:okv(RX.SWELL, x.swell, "none"), rom:noRom ? "full" : okv(ROM, x.rom, "full"),
+                    extras:new Set((x.extras || []).filter(known)), negs:new Set((x.negs || []).filter(known)), joints:"" };
+    });
+    state.notExamined = !!v.ne; build(); ne.classList.toggle("on", state.notExamined); sync();
+  };
   return box;
 }
 // {joint counts:%}  tender and swollen joint counts summed from every region grid in the same phrase,
@@ -6600,8 +6631,67 @@ function tenderPointWidget(label){
     const list = SITES.map(site=>{ const r = on.has("right " + site), l = on.has("left " + site); return r && l ? "bilateral " + site : r ? "right " + site : l ? "left " + site : null; }).filter(Boolean);
     return on.size + " of 18 fibromyalgia tender points positive (" + list.join(", ") + ")" + (on.size >= 11 ? ", meeting the 1990 ACR threshold of 11" : "") + ".";
   };
+  box._get = ()=>({on:[...on], assessed});
+  box._set = v=>{
+    on.clear(); ((v && v.on) || []).forEach(k=>on.add(k)); assessed = !!(v && v.assessed);
+    box.querySelectorAll(".tpc").forEach(c=>c.classList.toggle("on", on.has(c.title))); update();
+  };
   return box;
 }
+
+// ====================== MY STANDARD AND MY LINES ======================
+// Two per-browser preferences for any phrase. "My standard" saves the dropdown, chip, and grid
+// choices in a fill box so one click sets them all again. "Lines" drops whole lines from a phrase,
+// which is how a clinician builds a personal exam out of the standardized one. Only option choices
+// that ship inside the phrase are stored. Nothing typed into a box is ever saved.
+const Std = {
+  // lines that exist in the phrase and start hidden until someone turns them on
+  DEFAULT_HIDDEN: {"p-mskabn": ["Neck", "Jaw", "Skin", "Nails"]},
+  lineKey(line){
+    const t = line.trim();
+    const m = /^([A-Z][^:{}\n]{1,38}):/.exec(t);
+    if (m) return m[1].trim();
+    const pv = preview(t).replace(/\s+/g, " ").trim();
+    return pv.length > 46 ? pv.slice(0, 46) + "..." : pv;
+  },
+  hidden(id){ const st = META.lines && META.lines[id]; return st ? st : (this.DEFAULT_HIDDEN[id] || []); },
+  lines(item){ const seen = []; item.body.split("\n").forEach(l=>{ if (!l.trim()) return; const k = this.lineKey(l); if (seen.indexOf(k) < 0) seen.push(k); }); return seen; },
+  body(item){
+    const h = this.hidden(item.id); if (!h.length) return item.body;
+    return item.body.split("\n").filter(l=>!l.trim() || h.indexOf(this.lineKey(l)) < 0).join("\n");
+  },
+  toggleLine(item, key){
+    const h = this.hidden(item.id).slice(); const i = h.indexOf(key);
+    if (i > -1) h.splice(i, 1); else h.push(key);
+    META.lines = META.lines || {}; META.lines[item.id] = h; saveState();
+  },
+  resetLines(id){ if (META.lines) delete META.lines[id]; saveState(); },
+  controls(fill){
+    const n = {};
+    return [...fill.querySelectorAll("[data-fl]")].map(el=>{ const k = el.dataset.fl; n[k] = (n[k] || 0) + 1; return {key:k + "#" + n[k], el}; });
+  },
+  capture(fill){
+    const out = {};
+    this.controls(fill).forEach(({key, el})=>{
+      if (el.tagName === "SELECT") out[key] = {s:el.value};
+      else if (typeof el._get === "function") out[key] = {w:el._get()};
+    });
+    return out;
+  },
+  apply(fill, v){
+    let n = 0;
+    this.controls(fill).forEach(({key, el})=>{
+      const x = v && v[key]; if (!x) return;
+      if (el.tagName === "SELECT") { if ([...el.options].some(o=>o.value === x.s)) { el.value = x.s; n++; } }
+      else if (typeof el._set === "function") { el._set(x.w); n++; }
+    });
+    return n;
+  },
+  has(id){ return !!(META.std && META.std[id]); },
+  save(id, fill){ META.std = META.std || {}; META.std[id] = this.capture(fill); saveState(); },
+  clear(id){ if (META.std) delete META.std[id]; saveState(); },
+  use(id, fill){ return this.has(id) ? this.apply(fill, META.std[id]) : 0; }
+};
 
 function renderFillable(body, container){
   body = Tok.apply(body);
@@ -6640,30 +6730,39 @@ function renderFillable(body, container){
         };
         const refresh = ()=>{ const any = sel.querySelectorAll(".mpt").length > 0; normal.classList.toggle("on", !any); };
         normal.onclick = ()=>{ sel.textContent = ""; box.querySelectorAll(".mp").forEach(x=>{ if (x !== normal) x.classList.remove("on"); }); refresh(); };
-        opts.slice(1).forEach(optRaw=>{
+        const adders = [];
+        opts.slice(1).forEach((optRaw, oi)=>{
           const parts = optRaw.split("^");
           const opt = parts[0], neg = parts[1] || negateFinding(opt);
           const b = document.createElement("span"); b.className = "mp"; b.dataset.normal = "0"; b.setAttribute("role", "button"); b.tabIndex = 0;
           b.textContent = opt.replace(/@ ?/, "");
           b.title = "tap: " + opt.replace(/@ ?/, "") + "\nright-click: " + neg.replace(/@ ?/, "");
           const add = (text, isNeg)=>{
-            const tag = document.createElement("span"); tag.className = "mpt" + (isNeg ? " neg" : ""); tag.dataset.t = ++MP_T; tag.title = "tap to remove";
+            const tag = document.createElement("span"); tag.className = "mpt" + (isNeg ? " neg" : ""); tag.dataset.t = ++MP_T; tag.title = "tap to remove"; tag.dataset.oi = oi; tag.dataset.neg = isNeg ? "1" : "0"; tag.dataset.side = side;
             fill(tag, sided ? text.replace("@", side) : text);
             const x = document.createElement("b"); x.textContent = " \u00d7"; tag.appendChild(x);
             tag.onclick = ()=>{ tag.remove(); refresh(); };
             sel.appendChild(tag);
-            const nInp = tag.querySelector(".mpn"); if (nInp) nInp.focus();
+            const nInp = tag.querySelector(".mpn"); if (nInp && !box._quiet) nInp.focus();
             refresh();
           };
+          adders.push(isNeg=>add(isNeg ? neg : opt, isNeg));
           b.onclick = ()=>add(opt, false);
           b.oncontextmenu = e=>{ e.preventDefault(); add(neg, true); };
           box.appendChild(b);
         });
+        box.dataset.fl = label;
+        box._get = ()=>[...sel.querySelectorAll(".mpt")].sort((x, y)=>(+x.dataset.t) - (+y.dataset.t)).map(t=>({i:+t.dataset.oi, n:t.dataset.neg === "1", s:t.dataset.side}));
+        box._set = list=>{
+          const keep = side; sel.textContent = ""; box._quiet = true;
+          (list || []).forEach(t=>{ if (!adders[t.i]) return; side = t.s || keep; adders[t.i](!!t.n); });
+          box._quiet = false; side = keep; refresh();
+        };
         container.appendChild(box);
       } else if (m[2].charAt(0) === "=") {     // standardized region exam: {shoulders:=shoulder|extra|extra}
-        container.appendChild(regionWidget(label, m[2].slice(1).split("|")));
+        const w = regionWidget(label, m[2].slice(1).split("|")); w.dataset.fl = label; container.appendChild(w);
       } else if (m[2].charAt(0) === "*") {     // tender point grid: {tender points:*}
-        container.appendChild(tenderPointWidget(label));
+        const w = tenderPointWidget(label); w.dataset.fl = label; container.appendChild(w);
       } else if (m[2].charAt(0) === "%") {     // joint counts summed from the region grids: {joint counts:%}
         container.appendChild(jointCountWidget(label));
       } else if (m[2].charAt(0) === "~") {     // editable: suggestions offered, any value accepted
@@ -6680,7 +6779,7 @@ function renderFillable(body, container){
         container.appendChild(inp); container.appendChild(dl);
       } else {
         const sel = document.createElement("select");
-        sel.title = label;
+        sel.title = label; sel.dataset.fl = label;
         m[2].split("|").forEach(opt=>{
           const o = document.createElement("option");
           o.value = opt; o.textContent = opt === "" ? "(blank)" : opt;
@@ -6757,11 +6856,16 @@ const App = {
     const sr = document.getElementById("tab-search"); if (sr) sr.classList.remove("active");
   },
   openModal(html){ document.getElementById("modal").innerHTML = ""; document.getElementById("overlay").classList.add("open"); },
-  closeModal(){ document.getElementById("overlay").classList.remove("open"); },
+  closeModal(){
+    const ov = document.getElementById("overlay");
+    if (ov.contains(document.activeElement) && document.activeElement.blur) document.activeElement.blur();
+    ov.classList.remove("open");
+  },
 
   openFill(kind, id){
     const coll = kind === "phrase" ? DATA.phrases : DATA.instructions;
     const item = coll.find(x=>x.id === id); if (!item) return;
+    Use.hit(kind, id);
     const modal = document.getElementById("modal"); modal.innerHTML = "";
     const h = document.createElement("h3"); h.textContent = item.name; modal.appendChild(h);
     const c = document.createElement("div"); c.className = "cat";
@@ -6780,11 +6884,49 @@ const App = {
       wrap.appendChild(hint); modal.appendChild(wrap);
     }
     const fill = document.createElement("div"); fill.className = "filled";
-    renderFillable(item.body, fill); modal.appendChild(fill);
+    const srcBody = ()=> kind === "phrase" ? Std.body(item) : curBody();
+    const tools = document.createElement("div"); tools.className = "fl-tools";
+    const linePanel = document.createElement("div"); linePanel.className = "fl-lines"; linePanel.style.display = "none";
+    const isExam = /exam/i.test(item.cat || "");
+    const paintLines = ()=>{
+      linePanel.innerHTML = "";
+      const hint = document.createElement("p"); hint.className = "hint"; hint.style.cssText = "margin:0 0 6px; font-size:.8rem;";
+      hint.textContent = (isExam ? "Build your own exam. " : "") + "Tap a line to leave it out of this phrase, and tap again to bring it back. The choice saves in this browser and holds every time the phrase opens.";
+      linePanel.appendChild(hint);
+      const row = document.createElement("div"); row.className = "pc-chips";
+      const hid = Std.hidden(item.id);
+      Std.lines(item).forEach(k=>{
+        const c = document.createElement("button"); c.className = "chip" + (hid.indexOf(k) < 0 ? " on" : ""); c.dataset.k = k;
+        const shown = k.replace(/\]\s*\[/g, ", ").replace(/[\[\]]/g, ""); c.textContent = shown.charAt(0).toUpperCase() + shown.slice(1);
+        c.onclick = ()=>{ Std.toggleLine(item, k); renderFillable(srcBody(), fill); paintLines(); paintTools(); };
+        row.appendChild(c);
+      });
+      linePanel.appendChild(row);
+      const rs = document.createElement("button"); rs.className = "btn small"; rs.style.marginTop = "8px"; rs.textContent = "Back to the original lines";
+      rs.onclick = ()=>{ Std.resetLines(item.id); renderFillable(srcBody(), fill); paintLines(); paintTools(); };
+      linePanel.appendChild(rs);
+    };
+    const paintTools = ()=>{
+      tools.innerHTML = "";
+      if (kind !== "phrase") return;
+      const tb = (label, cls, title, fn)=>{ const x = document.createElement("button"); x.className = "btn small " + cls; x.textContent = label; x.title = title; x.onclick = fn; tools.appendChild(x); return x; };
+      const hasControls = fill.querySelector("[data-fl]") !== null;
+      if (hasControls && Std.has(item.id)) tb("My standard", "primary fl-use", "Set every dropdown, chip, and grid to your saved standard", ()=>{ const n = Std.use(item.id, fill); toast("Your standard is set, " + n + (n === 1 ? " field" : " fields")); });
+      if (hasControls) tb(Std.has(item.id) ? "Update my standard" : "Save as my standard", "fl-save", "Save the choices showing now. Typed text is never saved.", ()=>{ Std.save(item.id, fill); paintTools(); toast("Saved. One click on My standard sets these choices next time."); });
+      if (hasControls && Std.has(item.id)) tb("Clear my standard", "fl-clear", "Forget the saved choices for this phrase", ()=>{ Std.clear(item.id); paintTools(); toast("Standard cleared"); });
+      if (Std.lines(item).length >= 3) {
+        const off = Std.hidden(item.id).filter(k=>Std.lines(item).indexOf(k) > -1).length;
+        tb((isExam ? "Build my exam" : "Choose lines") + (off ? " (" + off + " off)" : ""), "fl-pick", "Pick which lines this phrase includes", ()=>{ const open = linePanel.style.display === "none"; linePanel.style.display = open ? "" : "none"; if (open) paintLines(); });
+      }
+    };
+    renderFillable(srcBody(), fill);
+    paintTools();
+    if (kind === "phrase") { modal.appendChild(tools); modal.appendChild(linePanel); }
+    modal.appendChild(fill);
     const acts = document.createElement("div"); acts.className = "modal-actions";
     const mk = (label, cls, fn)=>{ const b=document.createElement("button"); b.className="btn "+cls; b.textContent=label; b.onclick=fn; acts.appendChild(b); };
     if (kind !== "phrase") mk("Print", "", ()=>App.printSheet(item.name, collectText(fill, true), lang));
-    mk("Copy with blanks", "", ()=>{ copyText(Tok.apply(curBody()).replace(PH_RE, (mm, a, b, c)=>blankMark(a !== undefined ? a : (c !== undefined ? c : "fill in")))); });
+    mk("Copy with blanks", "", ()=>{ copyText(Tok.apply(srcBody()).replace(PH_RE, (mm, a, b, c)=>blankMark(a !== undefined ? a : (c !== undefined ? c : "fill in")))); });
     mk("Copy", "primary", ()=>{ copyText(collectText(fill)); App.closeModal(); });
     mk("Close", "", ()=>App.closeModal());
     modal.appendChild(acts);
@@ -6866,7 +7008,7 @@ const App = {
   isFav(kind, id){ return FAVS.includes(kind + ":" + id); },
 
   exportData(){
-    const blob = new Blob([JSON.stringify({data:DATA, favs:FAVS}, null, 2)], {type:"application/json"});
+    const blob = new Blob([JSON.stringify({data:DATA, favs:FAVS, prefs:{std:META.std || {}, lines:META.lines || {}, hiddenTabs:META.hiddenTabs || [], hide:META.hide || [], show:META.show || [], gone:META.gone || []}}, null, 2)], {type:"application/json"});
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
     a.download = "rheumpad-library.json";
@@ -6889,7 +7031,7 @@ const App = {
     const modal = document.getElementById("modal"); modal.innerHTML = "";
     const h = document.createElement("h3"); h.textContent = "How RheumPad works"; modal.appendChild(h);
     const blocks = [
-      ["Quick launcher", "Press . (period) or Ctrl+K anywhere. Type a shortcut like .mtxstart or any name, hit Enter. Phrases without blanks copy instantly; everything else opens ready to fill. Arrow keys move through matches."],
+      ["One search", "Press . (period), / (slash), or Ctrl+K anywhere. Type a shortcut like .mtxstart, any name, a calculator like das28, or a tool like taper, and press Enter. Phrases without blanks copy instantly, and everything else opens ready to use. Arrow keys move through matches, Esc clears."],
       ["Blanks", "In any phrase or template body: {dose} makes a fill-in box, {severity:mild|moderate|severe} makes a dropdown, *** makes a generic blank. Empty boxes copy as [label] for Meditech or *** for Epic, chosen in Settings, so you catch them in the note."],
       ["Where your work saves", "Everything you edit saves in this browser only, on this computer. Export (top right) writes your whole library to a file; Import loads it anywhere. Moving between computers or backing up = Export here, Import there."],
       ["Handouts", "Patient instruction sheets fill like phrases, toggle to Spanish where available, and Print gives a clean one-page sheet with your clinic name (set it in Settings)."],
@@ -6917,56 +7059,135 @@ const App = {
         const obj = JSON.parse(r.result);
         if (!obj.data || !obj.data.phrases) throw new Error("bad file");
         DATA = obj.data; FAVS = obj.favs || [];
-        saveState(); renderAll(); toast("Library imported");
+        if (obj.prefs && typeof obj.prefs === "object") {
+          META.std = obj.prefs.std || {}; META.lines = obj.prefs.lines || {};
+          META.hiddenTabs = Array.isArray(obj.prefs.hiddenTabs) ? obj.prefs.hiddenTabs : []; META.tabsV = 1;
+          META.hide = Array.isArray(obj.prefs.hide) ? obj.prefs.hide : []; META.show = Array.isArray(obj.prefs.show) ? obj.prefs.show : [];
+          META.gone = Array.isArray(obj.prefs.gone) ? obj.prefs.gone : [];
+        }
+        saveState(); renderAll(); Tabs.apply(); Tabs.render(); toast("Library imported");
       } catch(e){ toast("Not a valid RheumPad file"); }
     };
     r.readAsText(f); inp.value = "";
   },
 
-  search(q){
-    q = NOACC(q.trim());
+  // One search for everything. The box in the header is the only search: results rank by how well the
+  // name or dot shortcut matches, then by a match inside the text. Arrow keys move, Enter opens the
+  // highlighted row, Esc clears. Tools, calculators, and tabs are in the pool with the library.
+  sHits: [], sSel: 0,
+  TOOL_WORDS: {
+    phrases:"dot phrases smart phrases", templates:"note templates composer consult follow-up", picklists:"pick lists options",
+    jointexam:"joint exam homunculus tender swollen joint count", "msk-us":"ultrasound sonography", calc:"calculator score das28 cdai sdai basdai asdas sledai dapsa rodnan beighton frax",
+    taper:"prednisone steroid taper schedule pills equivalence", periop:"surgery perioperative hold medications arthroplasty", preg:"pregnancy lactation breastfeeding contraception",
+    lifestyle:"diet exercise smoking evidence plan", screening:"tb hepatitis vaccines pre-treatment checklist", prechart:"pre-chart clinic day slots",
+    instructions:"patient handouts instructions sheets spanish", drugs:"drug cards medications dosing monitoring", codes:"icd cpt billing codes e/m g2211 prolonged",
+    settings:"settings signature clinic name tabs edit library backup", start:"start here guide help"
+  },
+  searchPool(){
+    const pool = [];
+    const blanks = body=>{ PH_RE.lastIndex = 0; const r = PH_RE.test(body || ""); PH_RE.lastIndex = 0; return r; };
+    Hide.visible("phrase").forEach(p=>pool.push({kind:"phrase", ord:0, tag:p.dot || "phrase", name:p.name, extra:p.cat, text:p.body, item:p, act:blanks(p.body) ? "fill + copy" : "copies instantly"}));
+    document.querySelectorAll("nav.tabs button").forEach(bn=>{
+      const k = bn.dataset.tab; pool.push({kind:"tab", ord:1, tag:"tool", name:bn.textContent, extra:this.TOOL_WORDS[k] || "", text:"", item:{id:k}, act:"opens tab"});
+    });
+    if (typeof Calc !== "undefined") Calc.LIST.forEach(([id, nm])=>pool.push({kind:"calc", ord:1, tag:"calculator", name:nm, extra:id + " score calculator", text:"", item:{id}, act:"opens calculator"}));
+    Hide.visible("instruction").forEach(i2=>pool.push({kind:"instruction", ord:2, tag:"handout", name:i2.name, extra:"patient instructions", text:i2.body + " " + (i2.bodyEs || ""), item:i2, act:"fill + copy or print"}));
+    Hide.visible("template").forEach(t=>pool.push({kind:"template", ord:3, tag:"template", name:t.name, extra:t.cat || "", text:t.sections.map(x=>x.title + " " + x.body).join(" "), item:t, act:"opens composer"}));
+    (DATA.drugs || []).forEach(d=>pool.push({kind:"drug", ord:4, tag:"drug card", name:d.name, extra:d.cls || "", text:[d.dosing, d.monitor, d.se, d.serious, d.pearls].join(" "), item:d, act:"opens card"}));
+    (DATA.picklists || []).forEach(l=>pool.push({kind:"picklist", ord:5, tag:"pick list", name:l.name, extra:"", text:l.options.join(" "), item:l, act:"opens list"}));
+    (DATA.codes || []).forEach(g=>g.items.forEach(it=>pool.push({kind:"code", ord:6, tag:it.code, name:it.desc, extra:g.name || "", text:"", item:it, act:"copies code"})));
+    return pool;
+  },
+  search(raw){
+    const typed = (raw || "").trim();
+    const q = NOACC(typed).replace(/^\./, "");
     let sec = document.getElementById("tab-search");
     if (!sec) {
       sec = document.createElement("section"); sec.className = "tab"; sec.id = "tab-search";
-      sec.innerHTML = '<p class="tab-intro">Search results</p><div class="cardgrid" id="search-grid"></div>';
+      sec.innerHTML = '<p class="tab-intro" id="search-title">Search results</p><p id="search-hint">&uarr;&darr; to choose &middot; Enter to open or copy &middot; Esc to clear &middot; start a search anytime with the period key, the slash key, or Ctrl+K</p><div class="cardgrid" id="search-grid"></div>';
       document.querySelector("main").appendChild(sec);
     }
-    if (!q) { sec.classList.remove("active"); this.showTab(this.currentTab); return; }
-    document.querySelectorAll("section.tab").forEach(s=>s.classList.remove("active"));
+    if (!typed) { this.sHits = []; sec.classList.remove("active"); this.showTab(this.currentTab); return; }
+    document.querySelectorAll("section.tab").forEach(x=>x.classList.remove("active"));
     sec.classList.add("active");
+    const pool = this.searchPool();
+    let hits;
+    if (!q) {
+      // a bare period: pinned items first, then every phrase from A to Z
+      const pinned = FAVS.map(key=>{ const [kind, id] = key.split(":"); return pool.find(x=>x.kind === kind && x.item.id === id); }).filter(Boolean);
+      const rest = pool.filter(x=>x.kind === "phrase" && pinned.indexOf(x) < 0).sort((x, y)=>x.name.localeCompare(y.name));
+      hits = pinned.concat(rest);
+    } else {
+      const scored = [];
+      pool.forEach(x=>{
+        const dot = NOACC(x.tag).replace(/^\./, ""), nm = NOACC(x.name);
+        let sc = -1;
+        if (x.kind === "phrase" && dot.startsWith(q)) sc = 0;
+        else if (x.kind === "code" && dot.startsWith(q)) sc = 0;
+        else if (nm.startsWith(q)) sc = 1;
+        else if ((" " + nm).indexOf(" " + q) > -1 || nm.replace(/[^a-z0-9 ]/g, " ").split(" ").some(w=>w.startsWith(q))) sc = 2;
+        else if (nm.includes(q) || ((x.kind === "phrase" || x.kind === "code") && dot.includes(q))) sc = 3;
+        else if (NOACC(x.extra).includes(q)) sc = 4;
+        else if (q.length >= 3 && NOACC(x.text).includes(q)) sc = 5;
+        if (sc >= 0) scored.push({x, sc});
+      });
+      scored.sort((m, n)=>m.sc - n.sc || m.x.ord - n.x.ord);
+      hits = scored.map(r=>r.x);
+    }
+    this.sHits = hits; this.sSel = 0;
+    document.getElementById("search-title").textContent = hits.length ? hits.length + (hits.length === 1 ? " result" : " results") + (q ? " for " + typed : ", pinned first") : "Search results";
     const grid = document.getElementById("search-grid"); grid.innerHTML = "";
-    const hits = [];
-    DATA.phrases.forEach(p=>{ if (NOACC(p.name+" "+(p.dot||"")+" "+p.cat+" "+p.body).includes(q)) hits.push({kind:"phrase", item:p, tag:p.dot || "phrase"}); });
-    DATA.templates.forEach(t=>{ if (NOACC(t.name+" "+t.cat+" "+t.sections.map(s=>s.title+" "+s.body).join(" ")).includes(q)) hits.push({kind:"template", item:t, tag:"template"}); });
-    DATA.picklists.forEach(l=>{ if (NOACC(l.name+" "+l.options.join(" ")).includes(q)) hits.push({kind:"picklist", item:l, tag:"pick list"}); });
-    DATA.instructions.forEach(i2=>{ if (NOACC(i2.name+" "+i2.body+" "+(i2.bodyEs||"")).includes(q)) hits.push({kind:"instruction", item:i2, tag:"instructions"}); });
-    (DATA.drugs || []).forEach(d=>{ if (NOACC(d.name+" "+d.cls+" "+d.dosing+" "+d.monitor+" "+d.se+" "+d.serious+" "+d.pearls).includes(q)) hits.push({kind:"drug", item:d, tag:"drug card"}); });
-    (DATA.codes || []).forEach(g=>g.items.forEach(it=>{ if (NOACC(it.code+" "+it.desc).includes(q)) hits.push({kind:"code", item:{...it, name:it.code + ", " + it.desc, body:it.desc}, tag:"code"}); }));
-    if (!hits.length) { grid.innerHTML = '<div class="empty">No matches. Check Settings to add your own phrases.</div>'; return; }
-    hits.forEach(h=>{
-      const card = document.createElement("div"); card.className = "card";
-      card.innerHTML = '<h3></h3><div class="cat"></div><p class="preview"></p>';
-      card.querySelector("h3").textContent = h.item.name;
-      card.querySelector(".cat").textContent = h.tag;
-      card.querySelector(".preview").textContent = h.kind === "template" ? h.item.sections.map(s=>s.title).join(" · ") : (h.kind === "drug" ? h.item.dosing : preview(h.item.body || ""));
-      card.onclick = ()=>{
-        document.getElementById("globalsearch").value = "";
-        if (h.kind === "phrase") { App.showTab("phrases"); App.openFill("phrase", h.item.id); }
-        else if (h.kind === "code") { copyText(h.item.code); }
-        else if (h.kind === "drug") { App.showTab("drugs"); Drugs.openCard(h.item.id); }
-        else if (h.kind === "instruction") { App.showTab("instructions"); App.openFill("instruction", h.item.id); }
-        else if (h.kind === "template") { App.showTab("templates"); Composer.open(h.item.id); }
-        else { App.showTab("picklists"); const el = document.getElementById("pl-" + h.item.id); if (el) el.scrollIntoView({behavior:"smooth"}); }
-      };
+    if (!hits.length) { grid.innerHTML = '<div class="empty">No matches. Try fewer letters, or add your own phrases in Settings.</div>'; return; }
+    hits.slice(0, 60).forEach((h, i)=>{
+      const card = document.createElement("div"); card.className = "card srow" + (i === 0 ? " sel" : "");
+      card.innerHTML = '<span class="stag cat"></span><h3></h3><span class="skind"></span><p class="preview"></p>';
+      card.querySelector("h3").textContent = h.name;
+      card.querySelector(".stag").textContent = h.tag;
+      card.querySelector(".skind").textContent = h.act;
+      const pv = h.kind === "template" ? h.item.sections.map(x=>x.title).join(" · ") : h.kind === "drug" ? (h.item.dosing || "") : h.kind === "picklist" ? h.item.options.slice(0, 6).join(" · ") : (h.kind === "tab" || h.kind === "calc" || h.kind === "code") ? h.extra : preview(h.item.body || "");
+      card.querySelector(".preview").textContent = pv.replace(/\s+/g, " ").slice(0, 200);
+      card.onclick = ()=>this.searchGo(i);
       grid.appendChild(card);
     });
+    if (hits.length > 60) { const more = document.createElement("div"); more.className = "empty"; more.textContent = (hits.length - 60) + " more. Keep typing to narrow the list."; grid.appendChild(more); }
+  },
+  searchMove(d){
+    if (!this.sHits.length) return;
+    const n = Math.min(this.sHits.length, 60);
+    this.sSel = Math.max(0, Math.min(n - 1, this.sSel + d));
+    const rows = document.querySelectorAll("#search-grid .card.srow");
+    rows.forEach((r, i)=>r.classList.toggle("sel", i === this.sSel));
+    if (rows[this.sSel]) rows[this.sSel].scrollIntoView({block:"nearest"});
+  },
+  searchGo(i){
+    const h = this.sHits[i === undefined ? this.sSel : i]; if (!h) return;
+    const box = document.getElementById("globalsearch"); box.value = ""; box.blur();
+    this.sHits = [];
+    const sec = document.getElementById("tab-search"); if (sec) sec.classList.remove("active");
+    if (h.kind === "tab") { if (h.item.id === "templates") Composer.close(); this.showTab(h.item.id); return; }
+    if (h.kind === "calc") {
+      this.showTab("calc"); Calc.current = h.item.id; Calc.render();
+      document.querySelectorAll("#calc-pick .chip").forEach(c=>c.classList.toggle("on", c.dataset.id === h.item.id));
+      return;
+    }
+    if (h.kind === "code") { this.showTab(this.currentTab); copyText(h.item.code); return; }
+    if (h.kind === "drug") { this.showTab("drugs"); Drugs.openCard(h.item.id); return; }
+    if (h.kind === "template") { this.showTab("templates"); Composer.open(h.item.id); return; }
+    if (h.kind === "picklist") { this.showTab("picklists"); const el = document.getElementById("pl-" + h.item.id); if (el) el.scrollIntoView({behavior:"smooth"}); return; }
+    if (h.kind === "instruction") { this.showTab("instructions"); this.openFill("instruction", h.item.id); return; }
+    this.showTab(this.currentTab);
+    PH_RE.lastIndex = 0;
+    const hasBlank = PH_RE.test(h.item.body); PH_RE.lastIndex = 0;
+    if (hasBlank) this.openFill("phrase", h.item.id);
+    else { Use.hit("phrase", h.item.id); copyText(Tok.apply(h.item.body)); }
   }
 };
 
 // ====================== RENDER: phrases / instructions / favorites ======================
 let phraseCatFilter = "All";
 function renderPhrases(){
-  const cats = ["All", ...new Set(DATA.phrases.map(p=>p.cat))];
+  const cats = ["All", ...new Set(Hide.visible("phrase").map(p=>p.cat))];
+  if (cats.indexOf(phraseCatFilter) < 0) phraseCatFilter = "All";
   const catrow = document.getElementById("phrase-cats"); catrow.innerHTML = "";
   cats.forEach(c=>{
     const b = document.createElement("button");
@@ -6976,7 +7197,8 @@ function renderPhrases(){
     catrow.appendChild(b);
   });
   const grid = document.getElementById("phrase-grid"); grid.innerHTML = "";
-  const list = DATA.phrases.filter(p=>phraseCatFilter === "All" || p.cat === phraseCatFilter);
+  const HID = Hide.set();
+  const list = DATA.phrases.filter(p=>!HID.has("phrase:" + p.id) && (phraseCatFilter === "All" || p.cat === phraseCatFilter));
   if (!list.length) { grid.innerHTML = '<div class="empty">No phrases yet. Add yours in Settings.</div>'; return; }
   list.forEach(p=>{
     const card = document.createElement("div"); card.className = "card";
@@ -6989,6 +7211,7 @@ function renderPhrases(){
     const star = card.querySelector(".star");
     if (App.isFav("phrase", p.id)) star.classList.add("faved");
     star.onclick = (e)=>App.toggleFav("phrase", p.id, e);
+    Hide.button(card, "phrase", p.id);
     card.onclick = ()=>App.openFill("phrase", p.id);
     grid.appendChild(card);
   });
@@ -6996,7 +7219,7 @@ function renderPhrases(){
 function renderInstructions(){
   const grid = document.getElementById("instr-grid"); grid.innerHTML = "";
   if (!DATA.instructions.length) { grid.innerHTML = '<div class="empty">No instruction sheets yet. Add yours in Settings.</div>'; return; }
-  DATA.instructions.forEach(p=>{
+  Hide.visible("instruction").forEach(p=>{
     const card = document.createElement("div"); card.className = "card";
     card.innerHTML = '<h3></h3><p class="preview"></p><button class="star" title="Pin to top bar">&#9733;</button>';
     card.querySelector("h3").textContent = p.name;
@@ -7005,6 +7228,7 @@ function renderInstructions(){
     const star = card.querySelector(".star");
     if (App.isFav("instruction", p.id)) star.classList.add("faved");
     star.onclick = (e)=>App.toggleFav("instruction", p.id, e);
+    Hide.button(card, "instruction", p.id);
     card.onclick = ()=>App.openFill("instruction", p.id);
     grid.appendChild(card);
   });
@@ -7050,12 +7274,13 @@ function applyModule(body, mod){
 }
 function renderTemplates(){
   const wrap = document.getElementById("template-groups"); wrap.innerHTML = "";
-  const cats = [...new Set(DATA.templates.map(t=>t.cat))];
+  const TPL = Hide.visible("template");
+  const cats = [...new Set(TPL.map(t=>t.cat))];
   cats.sort((a,b)=>(a==="Modular Notes"?0:1)-(b==="Modular Notes"?0:1));
   cats.forEach(cat=>{
     const h = document.createElement("h2"); h.className = "sect"; h.textContent = cat; wrap.appendChild(h);
     const grid = document.createElement("div"); grid.className = "cardgrid";
-    DATA.templates.filter(t=>t.cat===cat).forEach(t=>{
+    TPL.filter(t=>t.cat===cat).forEach(t=>{
       const card = document.createElement("div"); card.className = "card";
       card.innerHTML = '<h3></h3><p class="preview"></p><button class="star" title="Pin to top bar">&#9733;</button>';
       card.querySelector("h3").textContent = t.name;
@@ -7064,6 +7289,7 @@ function renderTemplates(){
       const star = card.querySelector(".star");
       if (App.isFav("template", t.id)) star.classList.add("faved");
       star.onclick = (e)=>App.toggleFav("template", t.id, e);
+      Hide.button(card, "template", t.id);
       card.onclick = ()=>Composer.open(t.id);
       grid.appendChild(card);
     });
@@ -7073,6 +7299,7 @@ function renderTemplates(){
 const Composer = {
   open(id){
     const t = DATA.templates.find(x=>x.id===id); if (!t) return;
+    Use.hit("template", id);
     App.showTab("templates");
     document.getElementById("template-list").style.display = "none";
     const comp = document.getElementById("composer");
@@ -7897,70 +8124,22 @@ const Codes = {
 };
 
 // ====================== QUICK LAUNCHER ======================
+// The quick launcher and the search box used to be two tools. They are one now: the period key,
+// the slash key, and Ctrl+K all put the cursor in the header search box.
 const Launcher = {
-  items: [], sel: 0,
+  box(){ return document.getElementById("globalsearch"); },
   open(prefill){
-    document.getElementById("qwrap").classList.add("open");
-    const inp = document.getElementById("qinput");
-    inp.value = prefill || ""; inp.focus();
-    this.filter(inp.value);
+    const inp = this.box(); inp.value = prefill || ""; inp.focus();
+    const n = inp.value.length; try { inp.setSelectionRange(n, n); } catch(e){}
+    App.search(inp.value);
   },
-  close(){ document.getElementById("qwrap").classList.remove("open"); },
-  isOpen(){ return document.getElementById("qwrap").classList.contains("open"); },
-  filter(q){
-    q = NOACC(q.trim()).replace(/^\./, "");
-    const pool = [];
-    DATA.phrases.forEach(p=>pool.push({kind:"phrase", tag:p.dot || "", name:p.name, item:p}));
-    DATA.instructions.forEach(i2=>pool.push({kind:"instruction", tag:"handout", name:i2.name, item:i2}));
-    DATA.templates.forEach(t=>pool.push({kind:"template", tag:"template", name:t.name, item:t}));
-    (DATA.drugs || []).forEach(d=>pool.push({kind:"drug", tag:"drug", name:d.name, item:d}));
-    (DATA.codes || []).forEach(g=>g.items.forEach(it=>pool.push({kind:"code", tag:it.code, name:it.desc, item:it})));
-    let hits;
-    if (!q) hits = pool.slice(0, 8);
-    else {
-      const scored = pool.map(x=>{
-        const dot = NOACC(x.tag).replace(/^\./, ""), nm = NOACC(x.name);
-        let s = -1;
-        if (dot && dot.startsWith(q)) s = 0;
-        else if (nm.startsWith(q)) s = 1;
-        else if (dot.includes(q) || nm.includes(q)) s = 2;
-        return {x, s};
-      }).filter(r=>r.s >= 0);
-      scored.sort((a,b)=>a.s - b.s);
-      hits = scored.slice(0, 8).map(r=>r.x);
-    }
-    this.items = hits; this.sel = 0; this.renderList();
-  },
-  renderList(){
-    const list = document.getElementById("qlist"); list.innerHTML = "";
-    if (!this.items.length) { list.innerHTML = '<div class="qrow" style="cursor:default;color:var(--muted)">No matches</div>'; return; }
-    this.items.forEach((x, i)=>{
-      const row = document.createElement("div"); row.className = "qrow" + (i === this.sel ? " sel" : "");
-      const dot = document.createElement("span"); dot.className = "qdot"; dot.textContent = x.tag || "·";
-      const nm = document.createElement("span"); nm.textContent = x.name;
-      const kd = document.createElement("span"); kd.className = "qkind";
-      kd.textContent = x.kind === "code" ? "copies code" : x.kind === "drug" ? "opens card" : x.kind === "phrase" ? (PH_RE.test(x.item.body) ? "fill + copy" : "copies instantly") : (x.kind === "template" ? "opens composer" : "fill + copy");
-      PH_RE.lastIndex = 0;
-      row.appendChild(dot); row.appendChild(nm); row.appendChild(kd);
-      row.onclick = ()=>{ this.sel = i; this.activate(); };
-      list.appendChild(row);
-    });
-  },
-  activate(){
-    const x = this.items[this.sel]; if (!x) return;
-    this.close();
-    if (x.kind === "template") { App.showTab("templates"); Composer.open(x.item.id); return; }
-    if (x.kind === "drug") { App.showTab("drugs"); Drugs.openCard(x.item.id); return; }
-    if (x.kind === "code") { copyText(x.item.code); return; }
-    PH_RE.lastIndex = 0;
-    if (PH_RE.test(x.item.body)) { PH_RE.lastIndex = 0; App.openFill(x.kind, x.item.id); }
-    else copyText(Tok.apply(x.item.body));
-  },
+  close(){ const inp = this.box(); if (inp.value) { inp.value = ""; App.search(""); } if (document.activeElement === inp) inp.blur(); },
+  isOpen(){ return document.activeElement === this.box(); },
   key(e){
-    if (e.key === "Escape") { this.close(); return; }
-    if (e.key === "ArrowDown") { e.preventDefault(); this.sel = Math.min(this.sel + 1, this.items.length - 1); this.renderList(); }
-    else if (e.key === "ArrowUp") { e.preventDefault(); this.sel = Math.max(this.sel - 1, 0); this.renderList(); }
-    else if (e.key === "Enter") { e.preventDefault(); this.activate(); }
+    if (e.key === "Escape") { e.preventDefault(); this.close(); return; }
+    if (e.key === "ArrowDown") { e.preventDefault(); App.searchMove(1); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); App.searchMove(-1); }
+    else if (e.key === "Enter") { e.preventDefault(); App.searchGo(); }
   }
 };
 
@@ -8705,10 +8884,152 @@ const Calc = {
 };
 
 // ====================== TAPER BUILDER ======================
+// Hidden items. A phrase, handout, or template leaves the tabs and search, stays hidden through
+// updates, and comes back from Settings. Nothing is deleted. DEFAULTS are the overlapping items that
+// start hidden for everyone: a restore is remembered in META.show so an update never hides one again.
+const Hide = {
+  DEFAULTS: ["phrase:p-rosneg", "phrase:p-mskexam", "phrase:p-goutflare", "phrase:p-ultstart",
+             "phrase:p-life-food", "phrase:p-life-move", "phrase:p-life-sleep", "phrase:p-life-tob",
+             "instruction:i-mtx", "instruction:i-taper", "instruction:i-bone", "instruction:i5-fibro", "instruction:i5-oa",
+             "template:t-newconsult", "template:t-fugeneral"],
+  DEFAULT_TABS: ["msk-us", "picklists"],
+  WHY: {"phrase:p-rosneg":"ROS is no longer needed for billing", "phrase:p-mskexam":"the standardized exam with My standard covers this",
+        "phrase:p-goutflare":"covered by .plangout", "phrase:p-ultstart":"covered by .plangout",
+        "phrase:p-life-food":"the Lifestyle tab writes this paragraph", "phrase:p-life-move":"the Lifestyle tab writes this paragraph", "phrase:p-life-sleep":"the Lifestyle tab writes this paragraph",
+        "phrase:p-life-tob":"the Lifestyle tab writes this paragraph",
+        "instruction:i-mtx":"the full methotrexate guide replaces this", "instruction:i-taper":"the Taper Builder prints the real schedule", "instruction:i-bone":"the bone health lifestyle plan covers this",
+        "instruction:i5-fibro":"same advice as the fibromyalgia handout", "instruction:i5-oa":"same advice as the osteoarthritis handout",
+        "template:t-newconsult":"older version of New Consult Note", "template:t-fugeneral":"older version of Follow-Up Note"},
+  COLL: {phrase:"phrases", instruction:"instructions", template:"templates"},
+  LABEL: {phrase:"Phrases", instruction:"Patient instructions", template:"Note templates"},
+  set(){
+    const hide = META.hide || [], show = META.show || [];
+    return new Set(this.DEFAULTS.filter(k=>show.indexOf(k) < 0).concat(hide));
+  },
+  is(kind, id){ return this.set().has(kind + ":" + id); },
+  visible(kind){ const h = this.set(); return (DATA[this.COLL[kind]] || []).filter(x=>!h.has(kind + ":" + x.id)); },
+  hide(kind, id, quiet){
+    const k = kind + ":" + id;
+    META.hide = (META.hide || []).filter(x=>x !== k); META.show = (META.show || []).filter(x=>x !== k);
+    if (this.DEFAULTS.indexOf(k) < 0) META.hide.push(k);
+    FAVS = FAVS.filter(x=>x !== k);
+    saveState(); if (!quiet) { renderAll(); toast("Hidden. Restore from Settings, Hidden and unused items."); }
+  },
+  show(kind, id){
+    const k = kind + ":" + id;
+    META.hide = (META.hide || []).filter(x=>x !== k);
+    if (this.DEFAULTS.indexOf(k) > -1 && (META.show || []).indexOf(k) < 0) META.show = (META.show || []).concat([k]);
+    saveState(); renderAll();
+  },
+  showAll(){ META.hide = []; META.show = this.DEFAULTS.slice(); saveState(); renderAll(); toast("Every hidden item is back"); },
+  list(){
+    const h = this.set(); const out = [];
+    ["phrase", "instruction", "template"].forEach(kind=>{
+      (DATA[this.COLL[kind]] || []).forEach(x=>{ if (h.has(kind + ":" + x.id)) out.push({kind, item:x, key:kind + ":" + x.id}); });
+    });
+    return out;
+  },
+  // a button on a card. Shows on hover or keyboard focus so the grid stays quiet.
+  button(card, kind, id){
+    const b = document.createElement("button"); b.className = "hidebtn"; b.textContent = "Hide";
+    b.title = "Hide this card from the tabs and search. Restore it from Settings, Hidden and unused items.";
+    b.onclick = e=>{ e.stopPropagation(); this.hide(kind, id); };
+    card.appendChild(b);
+  }
+};
+
+// A private use counter. One number and one date per item, kept in this browser. The key is the
+// item id. Nothing typed into a phrase and nothing copied is ever stored.
+const Use = {
+  DAYS: 14,
+  hit(kind, id){
+    if (typeof META === "undefined" || !META) return;
+    META.use = META.use || {}; if (!META.useSince) META.useSince = Date.now();
+    const k = kind + ":" + id; const u = META.use[k] || {n:0};
+    u.n++; u.t = Date.now(); META.use[k] = u; saveState();
+    if (document.getElementById("tab-settings").classList.contains("active")) Hide.render();
+  },
+  n(key){ return (META.use && META.use[key] && META.use[key].n) || 0; },
+  ready(){ return !!META.useSince && Date.now() - META.useSince >= this.DAYS * 864e5; },
+  reset(){ META.use = {}; META.useSince = Date.now(); saveState(); Hide.render(); toast("Counts cleared, counting starts today"); },
+  all(){
+    const h = Hide.set(); const out = [];
+    ["phrase", "instruction", "template"].forEach(kind=>{
+      (DATA[Hide.COLL[kind]] || []).forEach(x=>{ const key = kind + ":" + x.id; if (!h.has(key)) out.push({kind, item:x, key, n:this.n(key)}); });
+    });
+    return out;
+  }
+};
+
+Hide.render = function(){
+  const host = document.getElementById("set-hidden"); if (!host) return;
+  host.innerHTML = "";
+  const mk = (tag, cls, text)=>{ const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+  const row = (x, btnText, fn, note)=>{
+    const r = mk("div", "ed-row");
+    r.appendChild(mk("span", "nm", x.item.name));
+    r.appendChild(mk("span", "ct", note || x.item.dot || Hide.LABEL[x.kind]));
+    const b = mk("button", "btn small", btnText); b.onclick = fn; r.appendChild(b);
+    return r;
+  };
+  // 1. hidden items
+  const hidden = this.list();
+  host.appendChild(mk("p", "hint hid-count", hidden.length ? hidden.length + (hidden.length === 1 ? " item is hidden." : " items are hidden.") + " Each one keeps its content and opens again with Restore." : "Nothing is hidden."));
+  ["phrase", "instruction", "template"].forEach(kind=>{
+    const rows = hidden.filter(x=>x.kind === kind); if (!rows.length) return;
+    host.appendChild(mk("p", "hid-head", Hide.LABEL[kind]));
+    const box = mk("div", "ed-list hid-list");
+    rows.forEach(x=>box.appendChild(row(x, "Restore", ()=>{ Hide.show(x.kind, x.item.id); toast("Restored"); }, Hide.WHY[x.key])));
+    host.appendChild(box);
+  });
+  if (hidden.length) { const ra = mk("button", "btn small", "Restore everything"); ra.style.marginTop = "8px"; ra.onclick = ()=>Hide.showAll(); host.appendChild(ra); }
+  // 2. the use counter
+  host.appendChild(mk("h4", "hid-sub", "What you use"));
+  const all = Use.all();
+  const since = META.useSince ? new Date(META.useSince).toLocaleDateString() : "";
+  const opened = all.filter(x=>x.n > 0).sort((x, y)=>y.n - x.n);
+  host.appendChild(mk("p", "hint use-since", META.useSince
+    ? "Counting since " + since + ", in this browser only. The app stores one count per item and never what you type or copy."
+    : "The count starts the first time you open a phrase, handout, or template. The app stores one count per item, in this browser only, and never what you type or copy."));
+  if (opened.length) {
+    host.appendChild(mk("p", "hid-head", "Most used"));
+    const box = mk("div", "ed-list use-top");
+    opened.slice(0, 10).forEach(x=>{ const r = mk("div", "ed-row"); r.appendChild(mk("span", "nm", x.item.name)); r.appendChild(mk("span", "ct", x.n + (x.n === 1 ? " open" : " opens"))); box.appendChild(r); });
+    host.appendChild(box);
+  }
+  const never = all.filter(x=>x.n === 0);
+  if (!Use.ready()) {
+    const when = META.useSince ? new Date(META.useSince + Use.DAYS * 864e5).toLocaleDateString() : "";
+    host.appendChild(mk("p", "hint use-wait", "The never-opened list appears " + (when ? "on " + when + ", " : "") + Use.DAYS + " days after counting begins, so a quiet week does not hide something you need."));
+  } else {
+    host.appendChild(mk("p", "hid-head", "Never opened (" + never.length + ")"));
+    if (!never.length) host.appendChild(mk("p", "hint", "You have opened every item at least once."));
+    else {
+      const box = mk("div", "ed-list use-never");
+      never.forEach(x=>box.appendChild(row(x, "Hide", ()=>{ Hide.hide(x.kind, x.item.id, true); renderAll(); })));
+      host.appendChild(box);
+      const ha = mk("button", "btn small", "Hide all " + never.length + " never opened"); ha.style.marginTop = "8px";
+      ha.onclick = ()=>{ if (confirm("Hide " + never.length + " items you have never opened? Each one restores from this list.")) { never.forEach(x=>Hide.hide(x.kind, x.item.id, true)); renderAll(); toast(never.length + " items hidden"); } };
+      host.appendChild(ha);
+    }
+  }
+  if (META.useSince) { const rs = mk("button", "btn small", "Clear the counts"); rs.style.cssText = "margin:8px 0 0 8px;"; rs.onclick = ()=>Use.reset(); host.appendChild(rs); }
+};
+
 // Which tabs show in the bar. A view preference kept in META, per browser, never part of the
 // exported library. Settings cannot be hidden, since the way back lives there.
 const Tabs = {
   LOCKED: ["settings"],
+  // one time per browser: the two tabs that start hidden join whatever is hidden already
+  firstRun(){
+    if (META.tabsV) return;
+    // an item this user pinned is in use, so the default hide skips it
+    const pinned = Hide.DEFAULTS.filter(k=>FAVS.indexOf(k) > -1);
+    if (pinned.length) META.show = (META.show || []).concat(pinned.filter(k=>(META.show || []).indexOf(k) < 0));
+    const h = (META.hiddenTabs || []).slice();
+    Hide.DEFAULT_TABS.forEach(k=>{ if (h.indexOf(k) < 0) h.push(k); });
+    META.hiddenTabs = h; META.tabsV = 1; saveState();
+  },
   buttons(){ return [...document.querySelectorAll("nav.tabs button")]; },
   hidden(){ return ((META && META.hiddenTabs) || []).filter(k=>this.LOCKED.indexOf(k) < 0); },
   apply(){
@@ -9547,6 +9868,7 @@ const ED = {
           if (confirm("Delete \"" + item.name + "\"?")) {
             DATA[coll] = DATA[coll].filter(x=>x.id!==item.id);
             FAVS = FAVS.filter(k=>!k.endsWith(":"+item.id));
+            if ((DEFAULT_DATA[coll] || []).some(x=>x.id === item.id)) { META.gone = (META.gone || []).filter(k=>k !== coll + ":" + item.id).concat([coll + ":" + item.id]); }
             saveState(); renderAll();
           }
         };
@@ -9632,7 +9954,7 @@ const ED = {
   },
   resetAll(){
     if (confirm("Replace your library with the built-in starter library? Your own items are removed. Export first if unsure.")) {
-      DATA = JSON.parse(JSON.stringify(DEFAULT_DATA)); FAVS = [];
+      DATA = JSON.parse(JSON.stringify(DEFAULT_DATA)); FAVS = []; META.gone = [];
       saveState(); renderAll(); toast("Starter library restored");
     }
   }
@@ -10483,13 +10805,14 @@ const Packet = {
     if (!box) return;
     box.innerHTML = "";
     const cats = [];
-    DATA.instructions.forEach(i=>{ const k = i.cat || "Patient instructions"; if (cats.indexOf(k) < 0) cats.push(k); });
+    const PKI = Hide.visible("instruction");
+    PKI.forEach(i=>{ const k = i.cat || "Patient instructions"; if (cats.indexOf(k) < 0) cats.push(k); });
     cats.forEach(k=>{
       const hd = document.createElement("p");
       hd.style.cssText = "margin:10px 0 4px; font-weight:600; font-size:.9em; color:var(--muted);";
       hd.textContent = k;
       box.appendChild(hd);
-      DATA.instructions.filter(i=>(i.cat || "Patient instructions") === k).forEach(i=>{
+      PKI.filter(i=>(i.cat || "Patient instructions") === k).forEach(i=>{
         const on = this.sel.indexOf(i.id) > -1;
         const row = document.createElement("div");
         row.style.cssText = "display:flex; gap:9px; align-items:center; padding:5px 0; cursor:pointer;";
@@ -10694,6 +11017,19 @@ const SCREEN = {
 };
 
 const CHANGELOG = [
+  {v:"7.4", d:"November 29, 2026", items:[
+    "Hide. Hover any phrase, handout, or template card and click Hide. The card leaves the tabs and search, stays hidden through updates, and restores from Settings, Hidden and unused items. Nothing is deleted.",
+    "17 overlapping items start hidden for everyone: 8 phrases (.rosneg, .mskexam, .goutflare, .ultstart, and the four single-pillar lifestyle phrases .lifefood, .lifemove, .lifesleep, .lifetob), 5 handouts (short methotrexate, taper schedule, bone health basics, and the second fibromyalgia and osteoarthritis sheets), 2 older note templates, and 2 tabs (MSK Ultrasound, Pick Lists). Each restores with one click in Settings. Drug cards and the Lifestyle tab still open their linked handouts.",
+    "A private use counter. The app counts how often you open each phrase, handout, and template, in this browser only. Settings shows your most used items and, after 14 days, a never-opened list with a Hide button beside each. The app stores one count per item and never what you type or copy.",
+    "Fixed: a built-in item deleted in Settings no longer returns after an update. Reset to starter library brings every item back."
+  ]},
+  {v:"7.3", d:"November 29, 2026", items:[
+    "One search for everything. The search box and the quick launcher are now the same tool. Press the period key, the slash key, or Ctrl+K, type, and press Enter to open the top result. Arrow keys move through a ranked list. Search now finds calculators (das28, rodnan), tools (taper, peri-op), tabs, and Settings as well as phrases, handouts, templates, drug cards, pick lists, and codes. Phrases with no blanks copy on Enter.",
+    "My standard. Every phrase fill box has a Save as my standard button. Set the dropdowns, chips, and exam grids the way you document most often, save once, and one click on My standard sets them all the next time. Typed text is never saved.",
+    "Build my exam. In the standardized MSK exam (.mskabn), Build my exam lists every line as a chip. Tap a line to leave it out for good, tap again to bring it back. Four new optional lines start off: Neck, Jaw, Skin, and Nails. The same Choose lines button works on every phrase with three or more lines.",
+    "Export now carries your standards, your line choices, and your hidden tabs, and Import restores them on another computer.",
+    "Fixed: pressing Esc and then the period key in quick succession now opens search."
+  ]},
   {v:"7.2", d:"November 20, 2026", items:[
     "Each referral A&P note ends with one teaching pearl in everyday words, such as the four back pain questions, the quick sed rate limit by age, and what separates harmless Raynaud from the kind to refer. The pearl is on by default and drops with one click.",
     "Taper Builder: the patient instructions sit in one box with an English and Español toggle, a Print button, and a Copy button. Print makes a one-page sheet with your clinic name and no patient identifiers.",
@@ -11057,7 +11393,7 @@ function renderSigPreview(){
 
 function renderAll(){
   renderPhrases(); renderTemplates(); renderPicklists(); renderInstructions(); Drugs.render(); Codes.render();
-  renderFavbar(); ED.renderLists(); PC.render();
+  renderFavbar(); ED.renderLists(); PC.render(); Hide.render();
   const ci = document.getElementById("set-clinic");
   if (ci && document.activeElement !== ci) ci.value = DATA.clinic || "";
   const bi = document.getElementById("set-blank");
@@ -11079,19 +11415,18 @@ document.addEventListener("DOMContentLoaded", ()=>{
       App.showTab(b.dataset.tab);
     });
   });
-  document.getElementById("globalsearch").addEventListener("input", (e)=>App.search(e.target.value));
-  const qinput = document.getElementById("qinput");
-  qinput.addEventListener("input", ()=>Launcher.filter(qinput.value));
-  qinput.addEventListener("keydown", (e)=>Launcher.key(e));
+  const gsearch = document.getElementById("globalsearch");
+  gsearch.addEventListener("input", (e)=>App.search(e.target.value));
+  gsearch.addEventListener("keydown", (e)=>Launcher.key(e));
   document.addEventListener("keydown", (e)=>{
-    if (e.key === "Escape") { App.closeModal(); Launcher.close(); return; }
+    if (e.key === "Escape") { const wasOpen = document.getElementById("overlay").classList.contains("open"); App.closeModal(); if (!wasOpen) Launcher.close(); return; }
     if (Launcher.isOpen()) return;
     const t = e.target;
     const typing = t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.isContentEditable);
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); Launcher.open(""); return; }
-    if (!typing && e.key === "." && !e.ctrlKey && !e.metaKey && !e.altKey &&
+    if (!typing && (e.key === "." || e.key === "/") && !e.ctrlKey && !e.metaKey && !e.altKey &&
         !document.getElementById("overlay").classList.contains("open")) {
-      e.preventDefault(); Launcher.open(".");
+      e.preventDefault(); Launcher.open(e.key === "." ? "." : "");
     }
   });
   document.getElementById("set-clinic").addEventListener("input", (e)=>{ DATA.clinic = e.target.value; saveState(); });
@@ -11125,6 +11460,8 @@ document.addEventListener("DOMContentLoaded", ()=>{
   App.checkBackup();
   // A colleague opening this for the first time lands on the guide, not on a wall of cards
   if (FIRST_RUN) App.showTab("start");
+  const firstTabs = !META.tabsV;
+  Tabs.firstRun(); if (firstTabs) renderAll();
   Tabs.render(); Tabs.apply();
 });
 
