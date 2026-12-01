@@ -191,6 +191,8 @@
   .cardgrid .phrase-head:first-child{margin-top:0;}
   .phrase-head small{font-weight:400; font-size:.74rem; color:var(--muted); margin-left:10px; text-transform:none; letter-spacing:0;}
   .card.mu{border-color:var(--accent);}
+  input.otherin{margin-left:6px; vertical-align:middle;}
+  input.datein{border:1.5px solid var(--accent); background:var(--accent-soft); border-radius:6px; padding:2px 6px; font-size:.9rem; color:var(--ink); width:auto; vertical-align:middle;}
   textarea.story.secfree{min-height:38px; margin-top:10px; border-style:dashed; background:#fff;}
   textarea.story.secfree.tall{min-height:96px;}
   .dxa{display:block; margin:4px 0; overflow-x:auto;}
@@ -400,7 +402,7 @@
 <body>
 
 <header class="app">
-  <div class="brand"><h1>Rheum<span class="pad">Pad</span></h1><small>charting companion · no PHI · <b id="buildstamp">v8.6</b></small></div>
+  <div class="brand"><h1>Rheum<span class="pad">Pad</span></h1><small>charting companion · no PHI · <b id="buildstamp">v8.8</b></small></div>
   <div class="searchwrap"><span class="mag">&#128269;</span>
     <input id="globalsearch" type="text" autocomplete="off" placeholder="Search everything: phrases, handouts, tools, codes. Press . to start">
   </div>
@@ -1012,7 +1014,7 @@
     <div class="set-block">
       <h3>What is saved, and what never is</h3>
       <p class="hint"><b>Saved in this browser:</b> edits to your library, pins, hidden items, your standard exam, your usual visits, and settings.</p>
-      <p class="hint"><b>Never saved:</b> anything you type into a note, scores, vaccine picks, billing chips, test results, and bone density values. Close the note and they are gone.</p>
+      <p class="hint"><b>Never saved:</b> anything you type into a note, the last visit date, scores, vaccine picks, billing chips, test results, and bone density values. Close the note and they are gone.</p>
       <p class="hint"><b>Writing your own phrases.</b> <code class="syn">{dose}</code> makes a fill-in box, <code class="syn">{severity:mild|moderate|severe}</code> makes a dropdown, and <code class="syn">***</code> makes a plain blank. A box you leave empty copies as a [bracketed] cue or as <code class="syn">***</code>, whichever Settings is set to.</p>
     </div>
 
@@ -2013,9 +2015,12 @@ Los mensajes por el portal se responden en {response} días hábiles. En una eme
      "- FRAX 10-year risk: major osteoporotic fracture *** percent, hip *** percent.",
      "- FRAX adjustment: {FRAX adjustment:omit this line|glucocorticoid dose above 7.5 mg daily, with major osteoporotic fracture risk multiplied by 1.15 and hip fracture risk by 1.2|trabecular bone score}.",
      "- Secondary workup: {secondary workup:+omit this line|unremarkable|pending|vitamin D deficiency under repletion|elevated PTH|high urine calcium|abnormal SPEP|low testosterone|positive celiac serology}",
-     "- Osteoporosis medicine: {osteoporosis medicine:none|alendronate|risedronate|ibandronate|zoledronic acid|denosumab|teriparatide|abaloparatide|romosozumab|raloxifene}",
+     "- Osteoporosis medicine: {osteoporosis medicine:none|alendronate (Fosamax)|risedronate (Actonel)|ibandronate (Boniva)|zoledronic acid (Reclast)|denosumab (Prolia)|teriparatide (Forteo)|abaloparatide (Tymlos)|romosozumab (Evenity)|raloxifene (Evista)}",
+     "- Reason for this choice: {reason for this choice:+omit this line|very high fracture risk, so an anabolic medicine comes first|high fracture risk|recent fracture|oral bisphosphonate not suitable with reflux or esophageal disease|reduced kidney function|inadequate response to a prior medicine|side effects with a prior medicine|patient preference after shared decision-making}",
      "- Plan for the medicine: {medicine plan:omit this line|start today|continue|switch to this medicine from the prior one|drug holiday|stop}",
      "- Counseling: {medicine counseling:omit this line|oral bisphosphonate is taken on an empty stomach with a full glass of water, staying upright for 30 minutes after. Need for a drug holiday reassessed after 5 years.|zoledronic acid is one infusion a year, with creatinine and calcium checked before each dose. Flu-like symptoms for 1 to 3 days after the first infusion reviewed. Need for a drug holiday reassessed after 3 years.|denosumab is one injection every 6 months, on time. Counseled that a missed or delayed dose risks rapid bone loss and vertebral fractures, and that a follow-on antiresorptive is required if denosumab stops. Calcium and vitamin D confirmed adequate before each dose.|anabolic therapy is a daily injection, usually for up to 2 years, followed by an antiresorptive to keep the gain.|romosozumab is a monthly injection for 12 months, followed by an antiresorptive. Not used within 12 months of a heart attack or stroke.|raloxifene lowers vertebral fracture risk. Blood clot risk and hot flashes reviewed.}",
+     "- After this medicine: {sequence plan:omit this line|reassess after 5 years. A patient at lower risk by then is a candidate for a drug holiday, and a patient still at high risk continues up to 10 years or changes medicine.|reassess after 3 yearly infusions. A patient at lower risk by then is a candidate for a drug holiday, and a patient still at high risk continues up to 6 years.|no drug holiday on denosumab. If denosumab stops, a bisphosphonate starts when the next dose would be due, zoledronic acid or alendronate, to prevent rebound bone loss and vertebral fractures.|after the course, usually up to 2 years, a bisphosphonate or denosumab follows right away to keep the bone gained.|after 12 monthly doses, an antiresorptive follows right away to keep the bone gained: alendronate, zoledronic acid, or denosumab. The benefit fades without the follow-on medicine.|the bone benefit ends when raloxifene stops, so a follow-on medicine is planned if raloxifene stops.}",
+     "- Safety checks: {safety checks:omit this line|calcium, vitamin D, and kidney function confirmed before starting. Not used with an eGFR under 30 to 35 or a disorder that slows esophageal emptying.|creatinine clearance of 35 or higher, calcium, and vitamin D confirmed before each infusion. Good hydration before the infusion.|calcium and vitamin D confirmed before each dose. Closer calcium monitoring with advanced kidney disease, since severe low calcium is reported.|calcium checked before starting. Not used with Paget disease, prior radiation to bone, bone metastases, or an unexplained high alkaline phosphatase.|calcium and vitamin D confirmed before starting. Not used within 12 months of a heart attack or stroke, and cardiovascular risk weighed for everyone else.|not used with a history of blood clots. A fit when lowering breast cancer risk is also a goal.}",
      "- Rare risks: {rare risks:omit this line|osteonecrosis of the jaw and atypical femur fracture reviewed. Counseled to report new thigh or groin pain and to tell the dentist about this medicine.}",
      "- Calcium 1000 to 1200 mg daily from diet and supplement combined, and vitamin D to maintain a 25-hydroxyvitamin D level above 30 ng/mL.",
      "- Fall prevention, weight-bearing and balance exercise, tobacco, and alcohol reviewed.",
@@ -2089,7 +2094,7 @@ Los mensajes por el portal se responden en {response} días hábiles. En una eme
         {noTitle:true, title:"Interval History", body:
           "_______________________________________________________\n\n[[SUBJ]]\n[[NAME]] is here today{accompanied:| with their spouse| with their partner| with their daughter| with their son| with their mother| with their father| with their sister| with their brother| with their grandchild| with a friend| with a caregiver| with an interpreter| by video} for follow-up of " + d.n.toLowerCase() + ".\n\nINTERVAL HISTORY:\nDOLV: [[LASTVISIT]], at which time ***.\n" + d.iv + "\n" + INTERVAL_TAIL},
         {noTitle:true, title:"Rheumatologic Disease History", body:
-          "RHEUMATOLOGIC DISEASE HISTORY:\nDiagnosis: " + d.n + "\nOnset: Symptoms began ***\nInitial Symptoms: ***\nPrior Workup: ***\nTreatment History: ***\nCurrent Therapy: ***\nSerologies:\n" + d.ser + "\n\nInterest in pregnancy in next 12 months: ***"},
+          "RHEUMATOLOGIC DISEASE HISTORY:\nDiagnosis: " + d.n + "\nOnset: Symptoms began ***\nInitial Symptoms: ***\nPrior Workup: ***\nTreatment History: ***\nCurrent Therapy: ***\nSerologies:\n" + d.ser + "\n\nInterest in pregnancy in next 12 months: {interest in pregnancy:omit this line|no|yes|currently pregnant|not applicable}"},
         {noTitle:true, title:"ROS, PMH, Family & Social", body: ROSPMH},
         {noTitle:true, title:"Medications", body: MEDSEC},
         {noTitle:true, title:"Objective & Exam", body: OBJHEAD + "\n\nFocused exam: " + d.ex},
@@ -2640,7 +2645,7 @@ La boca seca crónica aumenta el riesgo de problemas dentales, sobre todo las ca
         "- Risk factors: {risk factors:+omit this line|none|parent with hip fracture|current smoker|3 or more alcohol drinks daily|rheumatoid arthritis|low body weight|type 1 diabetes}",
         "- Secondary causes: {secondary causes:+omit this line|none known|hyperparathyroidism|hyperthyroidism|celiac disease or malabsorption|bariatric surgery|chronic kidney disease|aromatase inhibitor|androgen deprivation|anticonvulsant|long-term proton pump inhibitor|myeloma}",
         "- Calcium intake: {calcium intake:!!adequate from diet|supplement taken|low}",
-        "- Vitamin D: {vitamin D:!!supplement taken|none}",
+        "- Vitamin D: {vitamin D:!!none|1000 IU daily|2000 IU daily|other}",
         "- Prior osteoporosis medicine: {prior medicine:+omit this line|none|alendronate|risedronate|ibandronate|zoledronic acid|denosumab|teriparatide|abaloparatide|romosozumab|raloxifene}",
         "- Duration and tolerance of prior medicine: {duration and tolerance:>}",
         "- Points for choosing treatment: {treatment considerations:+omit this line|none|reflux or esophageal disease|trouble swallowing pills|reduced kidney function|kidney stones|invasive dental work planned|prior blood clot|heart attack or stroke in the past year|prior radiation to bone|cancer history}",
@@ -2768,7 +2773,7 @@ La boca seca crónica aumenta el riesgo de problemas dentales, sobre todo las ca
         SEP + "\n\n[[SUBJ]]\n[[NAME]] is here today{accompanied:| with their spouse| with their partner| with their daughter| with their son| with their mother| with their father| with their sister| with their brother| with their grandchild| with a friend| with a caregiver| with an interpreter| by video} for follow-up of <<DXLOWER>>.\n\nINTERVAL HISTORY:\nDOLV: [[LASTVISIT]], at which time ***.\n<<IV>>\n" + B.INTERVAL_TAIL},
 
       {noTitle:true, title:"Disease History & Serologies", off:true, body:
-        "RHEUMATOLOGIC DISEASE HISTORY:\nDiagnosis: <<DXNAME>>\nOnset: Symptoms began ***\nInitial Symptoms: ***\nPrior Workup: ***\nTreatment History: ***\nCurrent Therapy: ***\nSerologies:\n<<SER>>\n\nInterest in pregnancy in next 12 months: ***"},
+        "RHEUMATOLOGIC DISEASE HISTORY:\nDiagnosis: <<DXNAME>>\nOnset: Symptoms began ***\nInitial Symptoms: ***\nPrior Workup: ***\nTreatment History: ***\nCurrent Therapy: ***\nSerologies:\n<<SER>>\n\nInterest in pregnancy in next 12 months: {interest in pregnancy:omit this line|no|yes|currently pregnant|not applicable}"},
 
       {noTitle:true, title:"ROS, PMH, Family & Social", off:true, body: B.ROSPMH},
 
@@ -2810,7 +2815,7 @@ La boca seca crónica aumenta el riesgo de problemas dentales, sobre todo las ca
       {noTitle:true, title:"Past History", off:true, body: B.NP_PASTHX},
 
       {noTitle:true, title:"Disease History & Serologies", off:true, body:
-        "RHEUMATOLOGIC DISEASE HISTORY:\nWorking diagnosis: <<DXNAME>>\nSerologies:\n<<SER>>\n\nInterest in pregnancy in next 12 months: ***"},
+        "RHEUMATOLOGIC DISEASE HISTORY:\nWorking diagnosis: <<DXNAME>>\nSerologies:\n<<SER>>\n\nInterest in pregnancy in next 12 months: {interest in pregnancy:omit this line|no|yes|currently pregnant|not applicable}"},
 
       {noTitle:true, title:"ROS, PMH, Family & Social", off:true, body: B.ROSPMH},
 
@@ -6253,7 +6258,7 @@ DEFAULT_DATA.codes = DEFAULT_DATA.codes.concat([
 // Lifestyle phrases sit in their own category, so counseling leads with the drug and disease phrases.
 const LIFE_PHRASES = ["p-lifestyle", "p-life-visit", "p-life-food", "p-life-move", "p-life-sleep", "p-life-tob", "p-life-wt", "p-life-plan", "p-life-decline", "p-life-fu"];
 (function(){ (DEFAULT_DATA.phrases || []).forEach(p=>{ if (LIFE_PHRASES.indexOf(p.id) > -1 && p.cat === "Counseling") p.cat = "Lifestyle"; }); })();
-(function(){ DEFAULT_DATA.version = 59; })();
+(function(){ DEFAULT_DATA.version = 60; })();
 // ====================== CORE ======================
 const KEY = "rheumpad_v1";
 let DATA, FAVS, PRECHART, META = {};
@@ -6628,7 +6633,7 @@ function loadState(){
       if ((stored.seededVersion || 1) < 55) {
         const np55 = (DATA.templates || []).find(t=>t.id === "t3-np");
         const d55 = DEFAULT_DATA.templates.find(t=>t.id === "t3-np").sections.find(x=>x.title === "Disease History & Serologies");
-        if (np55 && d55) (np55.sections || []).forEach(sec=>{ if (sec.title === d55.title && sec.body === d55.body) sec.off = true; });
+        if (np55 && d55) (np55.sections || []).forEach(sec=>{ if (sec.title === d55.title && sec.body.split("Interest in pregnancy in next 12 months: ***").join("Interest in pregnancy in next 12 months: {interest in pregnancy:omit this line|no|yes|currently pregnant|not applicable}") === d55.body) sec.off = true; });
       }
       // v55 -> v56: hydroxychloroquine eye screening reads yearly from the first year. Each sentence is
       // swapped only where the stored text still holds the shipped sentence, so other edits stay.
@@ -6660,6 +6665,15 @@ function loadState(){
       if ((stored.seededVersion || 1) < 59) {
         const np59 = (DATA.templates || []).find(t=>t.id === "t3-np");
         if (np59) (np59.sections || []).forEach(sec=>{ if (sec.body === "[[OBJ]]\n<<NPOBJ>>\n<<LAB>>") sec.body = "[[OBJ]]\n<<NPOBJ>>"; });
+      }
+      // v59 -> v60: interest in pregnancy becomes optional, a dropdown that rests on "omit this line".
+      // The line is swapped only where the stored line is still the shipped blank.
+      if ((stored.seededVersion || 1) < 60) {
+        const P60 = ["Interest in pregnancy in next 12 months: ***", "Interest in pregnancy in next 12 months: {interest in pregnancy:omit this line|no|yes|currently pregnant|not applicable}"];
+        (DATA.templates || []).forEach(t=>{ (t.sections || []).forEach(sec=>{
+          if (typeof sec.body !== "string" || sec.body.indexOf(P60[0]) < 0) return;
+          sec.body = sec.body.split("\n").map(l=>l === P60[0] ? P60[1] : l).join("\n");
+        }); });
       }
       // v45 -> v46: the standardized exam gained four optional lines (Neck, Jaw, Skin, Nails) that
       // start hidden. Replaced only when the stored body still hashes to the v6.9 text.
@@ -7173,7 +7187,7 @@ const Std = {
     let n = 0;
     this.controls(fill).forEach(({key, el})=>{
       const x = v && v[key]; if (!x) return;
-      if (el.tagName === "SELECT") { if ([...el.options].some(o=>o.value === x.s)) { el.value = x.s; n++; } }
+      if (el.tagName === "SELECT") { if ([...el.options].some(o=>o.value === x.s)) { el.value = x.s; n++; if (el._other) el._other.style.display = el.value.trim().toLowerCase() === "other" ? "" : "none"; } }
       else if (typeof el._set === "function") { el._set(x.w); n++; }
     });
     return n;
@@ -7187,6 +7201,8 @@ const Std = {
 };
 
 function renderFillable(body, container){
+  // Outside Epic, the last-visit cue becomes a calendar. The date stays on screen only and is never saved.
+  if (body && Tok.mode() !== "epic" && body.indexOf("[[LASTVISIT]]") > -1) body = body.split("[[LASTVISIT]]").join("{date of last visit:@}");
   body = Tok.apply(body);
   container.textContent = "";
   let last = 0, m;
@@ -7273,6 +7289,11 @@ function renderFillable(body, container){
         // {duration:!!a|b} is the quiet form: until a tap, the whole line stays out of the note
         const quiet = m[2].charAt(1) === "!";
         container.appendChild(pickOne(label, m[2].slice(quiet ? 2 : 1).split("|"), quiet));
+      } else if (m[2] === "@") {               // a calendar. The picked date prints as MM/DD/YYYY and is never saved.
+        const d = document.createElement("input"); d.type = "date"; d.className = "datein"; d.dataset.label = label;
+        d.title = label + ": pick from the calendar or type the date. Never saved."; d.setAttribute("aria-label", label);
+        const now = new Date(); d.max = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0") + "-" + String(now.getDate()).padStart(2, "0");
+        container.appendChild(d);
       } else if (m[2] === "?") {               // a one-line box whose line stays out of the note while the box is empty
         const inp = document.createElement("input"); inp.type = "text"; inp.placeholder = label; inp.title = label + ": optional, never saved. Leave empty and the line stays out of the note."; inp.dataset.quiet = "1";
         inp.size = Math.max(label.length, 10);
@@ -7307,6 +7328,10 @@ function renderFillable(body, container){
           sel.appendChild(o);
         });
         container.appendChild(sel);
+        if ([...sel.options].some(o=>o.value.trim().toLowerCase() === "other")) {
+          const box = otherBox(label); sel._other = box; container.appendChild(box);
+          sel.addEventListener("change", ()=>{ const on = sel.value.trim().toLowerCase() === "other"; box.style.display = on ? "" : "none"; if (on) box.focus(); });
+        }
       }
     } else {                            // {label} or ***
       const label = m[3] !== undefined ? m[3].trim() : "fill in";
@@ -7413,6 +7438,15 @@ function dxaTableWidget(label){
   };
   return box;
 }
+// The box that opens beside a dropdown or chip row when "other" is picked. What you type replaces the
+// word "other" in the note, and is never saved.
+function otherBox(label){
+  const box = document.createElement("input"); box.type = "text"; box.className = "otherin"; box.dataset.other = "1"; box.style.display = "none";
+  box.placeholder = "type here"; box.title = label + ": type your own answer. Never saved."; box.size = 14;
+  box.addEventListener("input", ()=>{ box.size = Math.max(box.value.length, 14); });
+  box.onclick = e=>e.stopPropagation();
+  return box;
+}
 // {label:!a|b|c}  one tap picks one chip, a second tap on the same chip clears it. Nothing is
 // chosen at the start, so a score never prints unless someone tapped it.
 function pickOne(label, opts, quiet){
@@ -7426,9 +7460,16 @@ function pickOne(label, opts, quiet){
     c.onclick = pick; c.onkeydown = e=>{ if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(); } };
     chips.push(c); box.appendChild(c);
   });
-  box._out = forPrint=>val || (quiet ? OMIT_LINE : (forPrint ? "____" : blankMark(label)));
+  const hasOther = opts.some(o=>o.trim().toLowerCase() === "other");
+  const ob = hasOther ? otherBox(label) : null;
+  if (ob) { ob.style.marginLeft = "4px"; box.appendChild(ob); }
+  const isOther = ()=>val.trim().toLowerCase() === "other";
+  const paintAll = paint;
+  const sync = ()=>{ if (ob) ob.style.display = isOther() ? "" : "none"; };
+  chips.forEach(c=>c.addEventListener("click", ()=>{ sync(); if (ob && isOther()) ob.focus(); }));
+  box._out = forPrint=>(ob && isOther() && ob.value.trim()) ? ob.value.trim() : (val || (quiet ? OMIT_LINE : (forPrint ? "____" : blankMark(label))));
   box._get = ()=>val;
-  box._set = v=>{ val = opts.indexOf(v) > -1 ? v : ""; paint(); };
+  box._set = v=>{ val = opts.indexOf(v) > -1 ? v : ""; paintAll(); sync(); };
   return box;
 }
 // "a", "a and b", "a, b, and c"
@@ -7442,8 +7483,10 @@ function collectRaw(node, forPrint){
   let out = "";
   node.childNodes.forEach(ch=>{
     if (ch.nodeType === 3) out += ch.data;
+    else if (ch.tagName === "INPUT" && ch.dataset.other === "1") { /* read through its dropdown or chip row */ }
+    else if (ch.tagName === "INPUT" && ch.type === "date") { const p = /^(\d{4})-(\d{2})-(\d{2})$/.exec(ch.value || ""); out += p ? p[2] + "/" + p[3] + "/" + p[1] : (forPrint ? "________" : blankMark(ch.dataset.label)); }
     else if (ch.tagName === "INPUT") out += (ch.value.trim() || (ch.dataset.quiet === "1" ? OMIT_LINE : (forPrint ? "________" : blankMark(ch.placeholder))));
-    else if (ch.tagName === "SELECT") out += ch.value;
+    else if (ch.tagName === "SELECT") out += (ch._other && ch.value.trim().toLowerCase() === "other" && ch._other.value.trim()) ? ch._other.value.trim() : ch.value;
     else if (ch.tagName === "TEXTAREA") out += (ch.value.trim() || OMIT_LINE);
     else if (ch.tagName === "BR") out += "\n";
     else if (ch.tagName === "DATALIST") { /* suggestions only, never part of the text */ }
@@ -8200,7 +8243,7 @@ hint.textContent = "Pick the disease first. The MSK exam grid keeps its state, a
   },
   // Osteoporosis plan: picking the medicine sets the plan line, the counseling for that medicine, and the
   // rare-risk line. Counseling for denosumab shows only when denosumab is the medicine.
-  AGENT_TALK: [[/^(alendronate|risedronate|ibandronate)$/, "oral bisphosphonate"], [/^zoledronic acid$/, "zoledronic acid"], [/^denosumab$/, "denosumab"], [/^(teriparatide|abaloparatide)$/, "anabolic therapy"], [/^romosozumab$/, "romosozumab"], [/^raloxifene$/, "raloxifene"]],
+  AGENT_TALK: [[/^(alendronate|risedronate|ibandronate)/, "oral bisphosphonate"], [/^zoledronic acid/, "zoledronic acid"], [/^denosumab/, "denosumab"], [/^(teriparatide|abaloparatide)/, "anabolic therapy"], [/^romosozumab/, "romosozumab"], [/^raloxifene/, "raloxifene"]],
   wireAgent(comp){
     comp.querySelectorAll('select[title="osteoporosis medicine"]').forEach(ag=>{
       if (ag.dataset.w) return; ag.dataset.w = "1";
@@ -8209,6 +8252,9 @@ hint.textContent = "Pick the disease first. The MSK exam grid keeps its state, a
       ag.addEventListener("change", ()=>{
         const hit = this.AGENT_TALK.find(([re])=>re.test(ag.value));
         pick("medicine counseling", v=>hit ? v.indexOf(hit[1] + " ") === 0 : v === OMIT_LINE);
+        // the sequence and safety lines list their choices in the same order as AGENT_TALK, after "omit this line"
+        const at = hit ? this.AGENT_TALK.indexOf(hit) + 1 : 0;
+        ["sequence plan", "safety checks"].forEach(title=>{ const s2 = body.querySelector('select[title="' + title + '"]'); if (s2 && s2.options[at]) s2.selectedIndex = at; });
         pick("rare risks", v=>(hit && /bisphosphonate|zoledronic|denosumab|romosozumab/.test(hit[1])) ? v !== OMIT_LINE : v === OMIT_LINE);
         const plan = body.querySelector('select[title="medicine plan"]');
         if (plan) { if (!hit) plan.value = OMIT_LINE; else if (plan.value === OMIT_LINE) plan.value = "continue"; }
@@ -12238,6 +12284,14 @@ const SCREEN = {
 };
 
 const CHANGELOG = [
+  {v:"8.8", d:"December 1, 2026", items:[
+    "Interest in pregnancy is optional now. The line in the Disease History section is a dropdown that prints only after you pick: no, yes, currently pregnant, or not applicable."
+  ]},
+  {v:"8.7", d:"December 1, 2026", items:[
+    "Follow-Up Note: the date of last visit has a calendar. Pick the date and the note prints the date as MM/DD/YYYY. The date stays on screen until you close the note and is never saved. Epic users keep the SmartLink.",
+    "Any dropdown or chip row with an other choice now opens a box when you pick other. What you type prints in place of the word. Vitamin D in the osteoporosis notes is one example.",
+    "Osteoporosis plan: picking the medicine now also fills what comes after the medicine and the safety checks. Romosozumab (Evenity) states the 12 doses and the antiresorptive that follows. Denosumab states no drug holiday and the bisphosphonate that follows if denosumab stops. The medicine list shows brand names, and an optional line records the reason for the choice."
+  ]},
   {v:"8.6", d:"December 1, 2026", items:[
     "Follow-up notes for every disease: the interval history no longer prints a negative, a score, or an empty bracket by default. Each line waits for a tap, and a line you leave alone stays out of the note. Optional one-line boxes behave the same way.",
     "Rheumatoid arthritis exam: the typed tender and swollen joint blanks are gone. The MSK exam grid carries the counts.",
