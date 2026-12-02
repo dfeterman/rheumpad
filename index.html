@@ -192,10 +192,12 @@
   .phrase-head small{font-weight:400; font-size:.74rem; color:var(--muted); margin-left:10px; text-transform:none; letter-spacing:0;}
   .card.mu{border-color:var(--accent);}
   input.otherin{margin-left:6px; vertical-align:middle;}
+  input.optin{margin-left:6px; vertical-align:middle;}
   input.datein{border:1.5px solid var(--accent); background:var(--accent-soft); border-radius:6px; padding:2px 6px; font-size:.9rem; color:var(--ink); width:auto; vertical-align:middle;}
   textarea.story.secfree{min-height:38px; margin-top:10px; border-style:dashed; background:#fff;}
   textarea.story.secfree.tall{min-height:96px;}
   .dxa{display:block; margin:4px 0; overflow-x:auto;}
+  .dxaecho.empty{color:var(--muted); font-style:italic; font-size:.82rem;}
   .dxa table{border-collapse:collapse; font-size:.82rem;}
   .dxa th{font-weight:600; color:var(--muted); text-align:left; padding:3px 8px 3px 0; white-space:nowrap;}
   .dxa td{padding:2px 8px 2px 0; white-space:nowrap; color:var(--muted); font-size:.78rem;}
@@ -402,7 +404,7 @@
 <body>
 
 <header class="app">
-  <div class="brand"><h1>Rheum<span class="pad">Pad</span></h1><small>charting companion · no PHI · <b id="buildstamp">v8.8</b></small></div>
+  <div class="brand"><h1>Rheum<span class="pad">Pad</span></h1><small>charting companion · no PHI · <b id="buildstamp">v9.1</b></small></div>
   <div class="searchwrap"><span class="mag">&#128269;</span>
     <input id="globalsearch" type="text" autocomplete="off" placeholder="Search everything: phrases, handouts, tools, codes. Press . to start">
   </div>
@@ -1902,8 +1904,8 @@ Los mensajes por el portal se responden en {response} días hábiles. En una eme
    hpi:"presenting with {presentation:dry eyes and dry mouth|parotid swelling|fatigue and arthralgia|positive SSA antibody} for {duration}. Reviewed for ocular and oral dryness, salivary swelling, dental caries, vaginal dryness, arthralgia, Raynaud phenomenon, neuropathy, and lymphadenopathy. Medication review for anticholinergic contributors performed. Pertinent positives: ***.",
    npobj:"Serologies: ANA ***, SSA/Ro ***, SSB/La ***, RF ***, IgG ***, C3 ***, C4 ***, SPEP ***.\nSchirmer test or ocular staining score: ***.\nMinor salivary gland biopsy if performed: ***."},
 
-  {k:"myositis", n:"Idiopathic Inflammatory Myopathy", cat:"Myositis",
-   dx:"{myotype:dermatomyositis|polymyositis|immune-mediated necrotizing myopathy|antisynthetase syndrome|inclusion body myositis}",
+  {k:"myositis", n:"Myopathy and Myositis", cat:"Myositis",
+   dx:"{myotype:dermatomyositis|clinically amyopathic dermatomyositis|polymyositis|immune-mediated necrotizing myopathy|antisynthetase syndrome|overlap myositis|inclusion body myositis|statin-associated myopathy|myopathy under evaluation}",
    imm:true,
    iv:[
      "Pain level: {pain:!!0|1|2|3|4|5|6|7|8|9|10}/10",
@@ -1911,24 +1913,29 @@ Los mensajes por el portal se responden en {response} días hábiles. En una eme
      "Proximal strength: {strength:omit this line|back to baseline|improving|unchanged|worsening}",
      "Rising from a chair: {chair:omit this line|without hands|with hands|unable}",
      "Climbing stairs: {stairs:omit this line|without difficulty|with difficulty|unable}",
+     "Raising the arms overhead: {arms:omit this line|without difficulty|with difficulty|unable}",
      "Swallowing: {dysphagia:omit this line|no difficulty|difficulty with solids|difficulty with solids and liquids|nasal regurgitation}",
      "Breathing: {resp:+omit this line|no shortness of breath or cough|shortness of breath on exertion|dry cough}",
-     "Rash: {rash:+omit this line|resolved|Gottron papules|heliotrope rash|shawl sign|mechanic's hands|V-sign}",
+     "Skin: {rash:+omit this line|clear|improving|Gottron papules|heliotrope rash|shawl sign|V-sign|mechanic's hands|scalp involvement|itch|skin ulcers|calcinosis}",
+     "Joints and Raynaud: {joints and raynaud:+omit this line|none|joint pain|joint swelling|Raynaud phenomenon}",
      "CK trend: {CK trend:?}",
      "Cancer screening: {cancer screening:omit this line|up to date|overdue|in progress}"
    ].join("\n"),
-   ser:"ANA: ***\nMyositis-specific and myositis-associated antibodies (Jo-1, PL-7, PL-12, Mi-2, TIF1-gamma, NXP2, MDA5, SRP, HMGCR, Ku, PM-Scl, U1-RNP): ***",
+   ser:"ANA: ***\nMyositis-specific and myositis-associated antibodies (Jo-1, PL-7, PL-12, Mi-2, TIF1-gamma, NXP2, MDA5, SAE, SRP, HMGCR, Ku, PM-Scl, U1-RNP): ***",
    ap:[
-     "{myotype2:Dermatomyositis|Polymyositis|Immune-mediated necrotizing myopathy|Antisynthetase syndrome|Inclusion body myositis}, {activity:in remission|improving|active}.",
-     "- Muscle enzymes and strength testing followed at each visit. CK ***.",
-     "- Interstitial lung disease surveillance: pulmonary function tests {pft:current|ordered today|due} and high-resolution chest CT {hrct:current|ordered today|not indicated}.",
-     "- Dysphagia assessment: {swallow:no symptoms|speech and swallow evaluation ordered|modified barium swallow performed}.",
-     "- Malignancy screening per the IMACS international guideline, stratified by antibody profile and clinical risk. Screening performed or planned: ***.",
-     "- Physical and occupational therapy: {rehab:ongoing|referred today|declined}.",
-     "- Photoprotection and topical therapy for cutaneous disease where applicable."
+     "{myotype2:Dermatomyositis|Clinically amyopathic dermatomyositis|Polymyositis|Immune-mediated necrotizing myopathy|Antisynthetase syndrome|Overlap myositis|Inclusion body myositis|Statin-associated myopathy|Myopathy under evaluation}{activity:|, active|, improving|, in remission}.",
+     "- Myositis antibody: {myositis antibody:+omit this line|negative|pending|TIF1-gamma|NXP2|MDA5|Mi-2|SAE|Jo-1|other antisynthetase antibody|SRP|HMGCR|Ro52}",
+     "- Muscle: {muscle status:omit this line|strength at baseline|strength improving|persistent proximal weakness|worsening weakness}{CK today:?, CK }.",
+     "- Skin: {skin status:omit this line|clear|improving|active rash|refractory rash}. Photoprotection reviewed{skin treatment:?, on }.",
+     "- Lungs: {lung surveillance:omit this line|no interstitial lung disease on prior testing|pulmonary function tests and chest CT up to date|pulmonary function tests ordered today|chest CT ordered today|pulmonary function tests and chest CT ordered today|interstitial lung disease, stable|interstitial lung disease, progressing}",
+     "- Swallowing: {swallow:omit this line|no symptoms|speech and swallow evaluation ordered|modified barium swallow done}",
+     "- Cancer screening per the IMACS international guideline, by antibody profile and clinical risk: {malignancy screening:omit this line|up to date|ordered today|in progress|reviewed today}",
+     "- Current treatment: {current treatment:+omit this line|prednisone|methotrexate|azathioprine|mycophenolate|IVIG|rituximab|hydroxychloroquine|tacrolimus|JAK inhibitor|topical steroid or tacrolimus}",
+     "- Plan: {treatment plan:omit this line|continue current treatment|taper prednisone|add a steroid-sparing medicine|change the steroid-sparing medicine|add IVIG|escalate for refractory disease|stop the statin and recheck CK}",
+     "- Physical and occupational therapy: {rehab:omit this line|ongoing|referred today|declined}"
    ].join("\n"),
    lab:"CK: ***\nAldolase: ***\n[[LAB:AST]]\n[[LAB:ALT]]",
-   ex:"Skin: {skinex:no active rash|Gottron papules over MCPs and PIPs|heliotrope rash|shawl sign|mechanic's hands|periungual telangiectasias|calcinosis}. Strength: deltoids ***/5, hip flexors ***/5, neck flexors ***/5, distal strength ***/5. No muscle tenderness. Gait: {gait:normal|waddling|antalgic}. Lungs: {lungs:clear|bibasilar inspiratory crackles}.",
+   ex:"Skin: {skinex:+no Gottron papules, heliotrope rash, or mechanic hands|Gottron papules^no Gottron papules|elbow or knee Gottron sign|heliotrope rash^no heliotrope rash|V sign^no V sign|shawl sign^no shawl sign|holster sign|mechanic hands^no mechanic hands|periungual erythema|scalp erythema|calcinosis|cutaneous ulceration}. Strength: neck flexors {neck flexors:5|4+|4|4-|3|2|1|0}/5, deltoids {deltoids:5|4+|4|4-|3|2|1|0}/5, hip flexors {hip flexors:5|4+|4|4-|3|2|1|0}/5, distal strength {distal strength:5|4+|4|4-|3|2|1|0}/5. Chair rise: {chair rise:without using the arms|uses the arms|unable}. No muscle tenderness. Gait: {gait:normal|waddling|antalgic}. Lungs: {lungs:clear|bibasilar inspiratory crackles}.",
    hpi:"presenting with {presentation:proximal muscle weakness|rash|elevated CK|dyspnea|dysphagia} for {duration}. Reviewed for difficulty rising from a chair, climbing stairs, lifting overhead, dysphagia, dyspnea, arthralgia, Raynaud phenomenon, and rash. Statin and other myotoxic exposures reviewed. Pertinent positives: ***.",
    npobj:"CK ***, aldolase ***, AST ***, ALT ***, LDH ***.\nMyositis antibody panel: ***.\nEMG and nerve conduction studies: ***. MRI of the thigh: ***. Muscle biopsy: ***.\nPulmonary function tests and high-resolution chest CT: ***.\nAge-appropriate and antibody-directed malignancy screening: ***."},
 
@@ -1994,6 +2001,7 @@ Los mensajes por el portal se responden en {response} días hábiles. En una eme
    dx:"{optype:postmenopausal osteoporosis|glucocorticoid-induced osteoporosis|osteoporosis|osteopenia}",
    imm:false, noVax:true, noPreg:true, noRos:true,
    iv:[
+     "{DXA:&}",
      "New fractures since last visit: {fx:omit this line|none|vertebral|hip|wrist|other}",
      "Falls since last visit: {falls:omit this line|none|one|two or more}",
      "Back pain or height loss: {back pain or height loss:omit this line|none|new back pain|height loss noticed}",
@@ -2003,14 +2011,15 @@ Los mensajes por el portal se responden en {response} días hábiles. En una eme
      "Adherence and tolerance: {adherence:omit this line|taking as directed, no side effects|missed doses|side effects reported|stopped the medicine}",
      "Thigh or groin pain: {thigh pain:omit this line|none|present}",
      "Dental: {dental:omit this line|no dental problems, no invasive dental work planned|invasive dental work planned|recent extraction or implant|jaw pain}",
-     "Calcium intake: {calcium:omit this line|adequate from diet|supplement taken|inadequate}",
+     "Calcium intake: {calcium:+omit this line|diet|supplement|below goal}{how much calcium:?, }",
      "Vitamin D supplementation: {vitd:omit this line|none|1000 IU daily|2000 IU daily|other}",
-     "Weight-bearing exercise: {exercise:omit this line|regular|occasional|none}"
+     "Weight-bearing exercise: {weight-bearing exercise:+omit this line|none|walking|hiking|stair climbing|dancing|jogging|tennis or pickleball|weights or resistance bands}{how often:?, }",
+     "Balance exercise: {balance exercise:+omit this line|none|tai chi|yoga|single-leg stands|heel-to-toe walking|balance program with physical therapy}{how often:?, }"
    ].join("\n"),
    ser:"omit this line",
    ap:[
      "{optype2:Postmenopausal osteoporosis|Glucocorticoid-induced osteoporosis|Osteoporosis|Osteopenia}, fracture risk {risk:high|very high|moderate|low}.",
-     "{DXA:&}",
+     "- Bone density: {DXA summary:&s}",
      "- Fracture history: {fracture history:+omit this line|no fragility fractures|vertebral fracture|hip fracture|wrist fracture|humerus fracture|pelvic fracture|fracture in the past 12 months|more than one fracture}",
      "- FRAX 10-year risk: major osteoporotic fracture *** percent, hip *** percent.",
      "- FRAX adjustment: {FRAX adjustment:omit this line|glucocorticoid dose above 7.5 mg daily, with major osteoporotic fracture risk multiplied by 1.15 and hip fracture risk by 1.2|trabecular bone score}.",
@@ -2029,7 +2038,7 @@ Los mensajes por el portal se responden en {response} días hábiles. En una eme
    lab:"Secondary workup:\nCalcium: ***    Albumin: ***    Creatinine: ***\n25-hydroxyvitamin D: ***\nPTH: ***\nAlkaline phosphatase: ***    TSH: ***\nSPEP: ***    Tissue transglutaminase: ***\n24-hour urine calcium and creatinine: ***",
    ex:"General: {posture:no kyphosis|thoracic kyphosis}. Height *** measured today. Gait and balance: {gaitex:steady, normal tandem gait|unsteady}. Timed up and go: *** seconds. Spine: {spineex:no midline tenderness|midline tenderness at ***}. No new deformity.",
    hpi:"presenting for evaluation of {presentation:low bone density on DXA|fragility fracture|glucocorticoid exposure|height loss|secondary osteoporosis} for {duration}. Reviewed fracture history, falls, height loss, family history of hip fracture, calcium and vitamin D intake, tobacco and alcohol use, glucocorticoid exposure, and prior osteoporosis therapy. Pertinent positives: ***.",
-   npobj:"Bone density results are in the impression above.\nVertebral fracture assessment or thoracolumbar radiographs: ***."},
+   npobj:"{DXA pointer:&p}\nVertebral fracture assessment or thoracolumbar radiographs: ***."},
 
   {k:"fibro", n:"Fibromyalgia", cat:"Fibromyalgia",
    dx:"fibromyalgia",
@@ -2612,11 +2621,13 @@ La boca seca crónica aumenta el riesgo de problemas dentales, sobre todo las ca
         "- Drying medicines: {drying medicines:!!none|antihistamine|antidepressant|bladder antispasmodic|other}",
         tx("artificial tears|cyclosporine eye drops|punctal plugs|saliva substitutes|pilocarpine|cevimeline|hydroxychloroquine"), RESP,
         fam("Sjogren disease|other autoimmune disease")]},
-      myositis: {rosSkip: ["Skin and hair"], ref: ref("muscle weakness|high CK|rash with weakness|possible myositis"), hpi: [
+      myositis: {rosSkip: ["Skin and hair"], ref: ref("muscle weakness|possible dermatomyositis|rash with weakness|high CK|possible myositis|statin intolerance with high CK"), hpi: [
         DUR,
         "- Weakness: {weakness:+omit this line|trouble rising from a chair|trouble climbing stairs|trouble lifting the arms overhead|trouble lifting the head|falls|distal weakness}",
         "- Muscle pain: {muscle pain:!!absent|mild|prominent}",
-        "- Skin: {skin:+omit this line|no rash|rash on the knuckles|eyelid rash|rash on the chest or shoulders|cracked fingertips}",
+        "- Skin: {skin:+omit this line|no rash|rash on the knuckles|eyelid rash|rash on the chest or shoulders|scalp rash|itch|rash worse with sun|cracked fingertips|calcium deposits}",
+        "- Swallowing and voice: {swallowing and voice:+omit this line|no difficulty|trouble swallowing|choking|voice change}",
+        "- Breathing: {breathing:+omit this line|no shortness of breath or cough|shortness of breath on exertion|dry cough}",
         "- Exposures: {exposures:+omit this line|none|statin|recent new medication|heavy exercise}",
         "- Cancer screening: {cancer screening:!!up to date|overdue|unknown}",
         tx("prednisone|methotrexate|azathioprine|mycophenolate|IVIG|rituximab|statin stopped"), RESP,
@@ -2635,6 +2646,7 @@ La boca seca crónica aumenta el riesgo de problemas dentales, sobre todo las ca
         "- Exposures: {exposures:+omit this line|none|hydralazine|propylthiouracil|minocycline|cocaine}",
         tx("prednisone|rituximab|cyclophosphamide|methotrexate|azathioprine|avacopan|plasma exchange"), RESP]},
       op: {ref: ref("low bone density on DXA|fragility fracture|osteoporosis treatment|glucocorticoid use|height loss"), hpi: [
+        "{DXA:&}",
         "- Reason for the bone density test: {reason for the test:!!screening|fracture|glucocorticoid use|height loss|monitoring on treatment}",
         "- Fractures as an adult: {fractures:+omit this line|none|spine|hip|wrist|upper arm|pelvis|rib|after a fall from standing height|after major trauma}",
         "- Height loss: {height loss:!!none noticed|under 1.5 inches|1.5 inches or more}",
@@ -2644,12 +2656,13 @@ La boca seca crónica aumenta el riesgo de problemas dentales, sobre todo las ca
         "- Glucocorticoids: {glucocorticoids:!!never|past courses|current, under 2.5 mg daily|current, 2.5 to 7.5 mg daily|current, over 7.5 mg daily}",
         "- Risk factors: {risk factors:+omit this line|none|parent with hip fracture|current smoker|3 or more alcohol drinks daily|rheumatoid arthritis|low body weight|type 1 diabetes}",
         "- Secondary causes: {secondary causes:+omit this line|none known|hyperparathyroidism|hyperthyroidism|celiac disease or malabsorption|bariatric surgery|chronic kidney disease|aromatase inhibitor|androgen deprivation|anticonvulsant|long-term proton pump inhibitor|myeloma}",
-        "- Calcium intake: {calcium intake:!!adequate from diet|supplement taken|low}",
+        "- Calcium intake: {calcium intake:+omit this line|diet|supplement|below goal}{how much calcium:?, }",
         "- Vitamin D: {vitamin D:!!none|1000 IU daily|2000 IU daily|other}",
         "- Prior osteoporosis medicine: {prior medicine:+omit this line|none|alendronate|risedronate|ibandronate|zoledronic acid|denosumab|teriparatide|abaloparatide|romosozumab|raloxifene}",
         "- Duration and tolerance of prior medicine: {duration and tolerance:>}",
         "- Points for choosing treatment: {treatment considerations:+omit this line|none|reflux or esophageal disease|trouble swallowing pills|reduced kidney function|kidney stones|invasive dental work planned|prior blood clot|heart attack or stroke in the past year|prior radiation to bone|cancer history}",
-        "- Exercise: {exercise:!!regular weight-bearing exercise|some activity|mostly inactive}"]},
+        "- Weight-bearing exercise: {weight-bearing exercise:+omit this line|none|walking|hiking|stair climbing|dancing|jogging|tennis or pickleball|weights or resistance bands}{how often:?, }",
+        "- Balance exercise: {balance exercise:+omit this line|none|tai chi|yoga|single-leg stands|heel-to-toe walking|balance program with physical therapy}{how often:?, }"]},
       fibro: {ref: ref("widespread pain|fatigue|possible fibromyalgia|positive ANA with widespread pain"), hpi: [
         DUR,
         "- Pain: {pain pattern:+omit this line|widespread, above and below the waist|both sides of the body|axial pain|worse with poor sleep|worse with stress|worse after activity}",
@@ -2695,7 +2708,7 @@ La boca seca crónica aumenta el riesgo de problemas dentales, sobre todo las ca
       fibro: [r("CBC", "normal|abnormal|pending"), r("Comprehensive metabolic panel", "normal|abnormal|pending"), r("TSH", "normal|low|high|pending"), r("ESR", NE), r("CRP", NE),
               r("25-hydroxyvitamin D", "30 ng/mL or higher|20 to 29 ng/mL|under 20 ng/mL|pending"), r("CK", NE), r("ANA")]
     };
-    D.forEach(m=>{ if (RES[m.k]) m.npobj = (m.k === "op" ? "Bone density results are in the impression above.\n" : "") + "Results reviewed:\n" + RES[m.k].concat([VAL]).join("\n"); });
+    D.forEach(m=>{ if (RES[m.k]) m.npobj = (m.k === "op" ? "{DXA pointer:&p}\n" : "") + "Results reviewed:\n" + RES[m.k].concat([VAL]).join("\n"); });
     D.forEach(m=>{ const h = H[m.k]; if (!h) return; m.hpi = h.hpi.join("\n"); m.ref = h.ref; if (h.rosSkip) m.rosSkip = h.rosSkip; if (h.rosOwn) m.rosOwn = true; });
   })();
 
@@ -7294,6 +7307,12 @@ function renderFillable(body, container){
         d.title = label + ": pick from the calendar or type the date. Never saved."; d.setAttribute("aria-label", label);
         const now = new Date(); d.max = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0") + "-" + String(now.getDate()).padStart(2, "0");
         container.appendChild(d);
+      } else if (m[2].charAt(0) === "?" && m[2].length > 1) {   // an optional detail inside a line: {how much:?, } prints ", 1200 mg daily" or nothing
+        const inp = document.createElement("input"); inp.type = "text"; inp.placeholder = label; inp.dataset.pre = m[2].slice(1);
+        inp.title = label + ": optional, never saved. Left empty, nothing prints for this box."; inp.className = "optin";
+        inp.size = Math.max(label.length, 10);
+        inp.addEventListener("input", ()=>{ inp.size = Math.max(inp.value.length, label.length, 10); });
+        container.appendChild(inp);
       } else if (m[2] === "?") {               // a one-line box whose line stays out of the note while the box is empty
         const inp = document.createElement("input"); inp.type = "text"; inp.placeholder = label; inp.title = label + ": optional, never saved. Leave empty and the line stays out of the note."; inp.dataset.quiet = "1";
         inp.size = Math.max(label.length, 10);
@@ -7305,6 +7324,8 @@ function renderFillable(body, container){
         container.appendChild(ta);
       } else if (m[2] === "&") {               // bone density table: {DXA:&}
         container.appendChild(dxaTableWidget(label));
+      } else if (m[2] === "&s" || m[2] === "&p") {   // one line in the plan, or a pointer, both read from the table
+        container.appendChild(dxaEchoWidget(label, m[2] === "&p"));
       } else if (m[2].charAt(0) === "~") {     // editable: suggestions offered, any value accepted
         const opts = m[2].slice(1).split("|");
         const inp = document.createElement("input");
@@ -7413,7 +7434,24 @@ function dxaTableWidget(label){
       [1, 2].forEach(r=>{ const d = pct(cur, num(cell[r].b[c])); if (d !== null) bits.push(signed(d) + "% vs " + name(r)); });
       chg[c].textContent = bits.join(", ");
     });
+    const root = box.closest("#composer") || document;
+    root.querySelectorAll(".dxaecho").forEach(e=>{ if (e._paint) e._paint(); });
   }
+  box._has = ()=>SCANS.some((sc, r)=>has(r));
+  // One line for the plan: the lowest current T-score, and the change from the most recent earlier scan.
+  box._sum = ()=>{
+    const out = [];
+    let low = null, li = -1;
+    SITES.forEach((st, c)=>{ const t = num(cell[0].t[c]); if (t !== null && (low === null || t < low)) { low = t; li = c; } });
+    if (li > -1) { const y = cell[0].year.value.trim(); out.push("lowest T-score " + cell[0].t[li].value.trim() + " at " + SITES[li][1] + (/^\d{4}$/.test(y) ? ", " + y : "") + "."); }
+    for (const r of [1, 2]) {
+      const parts = [];
+      SITES.forEach((st, c)=>{ const d = pct(num(cell[0].b[c]), num(cell[r].b[c])); if (d !== null) parts.push(st[0] + " " + signed(d) + " percent"); });
+      if (parts.length) { out.push("Change since " + (/^\d{4}$/.test(cell[r].year.value.trim()) ? cell[r].year.value.trim() : "the " + SCANS[r].toLowerCase() + " scan") + ": " + parts.join(", ") + "."); break; }
+    }
+    const all = out.join(" ");
+    return all.charAt(0).toLowerCase() + all.slice(1);   // the line reads "- Bone density: lowest ..." or "- Bone density: change since ..."
+  };
   box._out = forPrint=>{
     const lines = [];
     SCANS.forEach((sc, r)=>{
@@ -7425,7 +7463,7 @@ function dxaTableWidget(label){
       });
       lines.push("DXA " + name(r) + ": " + parts.join(", ") + ".");
     });
-    if (!lines.length) return forPrint ? "DXA: ________" : "DXA: " + blankMark("T-scores and bone density by site");
+    if (!lines.length) return forPrint ? "DXA: ________" : OMIT_LINE;   // an empty table stays out of the note
     [1, 2].forEach(r=>{
       const parts = [];
       SITES.forEach((st, c)=>{ const d = pct(num(cell[0].b[c]), num(cell[r].b[c])); if (d !== null) parts.push(st[0] + " " + signed(d) + " percent"); });
@@ -7436,6 +7474,19 @@ function dxaTableWidget(label){
     if (low !== null) lines.push("Lowest T-score " + cell[0].t[SITES.findIndex(x=>x[1] === at)].value.trim() + " at " + at + ".");
     return lines.join("\n");
   };
+  return box;
+}
+// {DXA summary:&s} prints one line worked out from the bone density table, wherever the table sits in the
+// note. {DXA pointer:&p} prints a sentence sending the reader to the table. Both stay out of the note
+// while the table is empty. Nothing is typed here, and nothing is saved.
+function dxaEchoWidget(label, pointer){
+  const box = document.createElement("span"); box.className = "dxaecho";
+  box.title = "Fills in from the bone density table in the history. Nothing to type here.";
+  const table = ()=>{ const root = box.closest("#composer") || document; return root.querySelector(".dxa"); };
+  const text = ()=>{ const t = table(); if (!t || !t._has || !t._has()) return ""; return pointer ? "Bone density results are in the history above." : t._sum(); };
+  box._paint = ()=>{ const v = text(); box.textContent = v || (pointer ? "" : "fills in from the DXA table in the history"); box.classList.toggle("empty", !v); };
+  box._out = forPrint=>text() || OMIT_LINE;
+  setTimeout(box._paint, 0);
   return box;
 }
 // The box that opens beside a dropdown or chip row when "other" is picked. What you type replaces the
@@ -7483,6 +7534,7 @@ function collectRaw(node, forPrint){
   let out = "";
   node.childNodes.forEach(ch=>{
     if (ch.nodeType === 3) out += ch.data;
+    else if (ch.tagName === "INPUT" && ch.dataset.pre !== undefined) out += ch.value.trim() ? ch.dataset.pre + ch.value.trim() : "";
     else if (ch.tagName === "INPUT" && ch.dataset.other === "1") { /* read through its dropdown or chip row */ }
     else if (ch.tagName === "INPUT" && ch.type === "date") { const p = /^(\d{4})-(\d{2})-(\d{2})$/.exec(ch.value || ""); out += p ? p[2] + "/" + p[3] + "/" + p[1] : (forPrint ? "________" : blankMark(ch.dataset.label)); }
     else if (ch.tagName === "INPUT") out += (ch.value.trim() || (ch.dataset.quiet === "1" ? OMIT_LINE : (forPrint ? "________" : blankMark(ch.placeholder))));
@@ -7938,7 +7990,10 @@ function modValue(mod, key){
   if (key === "MSKEXAM") { const ph = (DATA.phrases || []).find(x=>x.id === "p-mskabn"); return ph ? Std.body(ph) : "***"; }
   // No disease picked: the three assessment blocks become labeled boxes so the plain note says what goes where
   if (!mod) return key === "AP" ? "{assessment and plan}" : key === "IMMUNO" ? "{immunosuppression status, if any}" : key === "MONITOR" ? "{lab monitoring plan, if any}" : "***";
-  if (key === "DXLOWER") return (mod.n || "").toLowerCase();
+  // A disease with named types (dermatomyositis, seropositive RA, limited SSc) puts the type dropdown
+  // wherever the diagnosis is named, so the note never prints the umbrella name by itself.
+  if (key === "DXLOWER") return modDx(mod, false) || (mod.n || "").toLowerCase();
+  if (key === "DXNAME") return modDx(mod, true) || mod.n || "";
   const f = MOD_MAP[key];
   return f ? (mod[f] || "") : "";
 }
@@ -7979,6 +8034,17 @@ function testsForModule(body, mod){
   body = linesForModule(body, mod);
   const list = mod && MOD_TESTS[mod.k]; if (!list) return body;
   return body.replace(/\{(tests reviewed|tests ordered):\+omit this line\|[^{}]*\}/g, (m, k)=>"{" + k + ":+omit this line|" + list.join("|") + "}");
+}
+// The diagnosis text of a module, with its type dropdown given a fresh label (3 for sentences, 4 for
+// headings, which also get a capital). Returns null when the diagnosis has no dropdown.
+function modDx(mod, cap){
+  const m = /\{([^{}|:]+):([^{}]*)\}/.exec(mod.dx || "");
+  if (!m || /^[+=*%~!?>&@]/.test(m[2])) return null;
+  const opts = m[2].split("|"), up = x=>x.charAt(0).toUpperCase() + x.slice(1);
+  const atStart = mod.dx.indexOf(m[0]) === 0;
+  let out = mod.dx.replace(m[0], "{" + m[1].trim() + (cap ? "4" : "3") + ":" + (cap && atStart ? opts.map(up) : opts).join("|") + "}");
+  if (cap && !atStart) out = up(out);
+  return out;
 }
 function hasModule(body){ return /<<[A-Z]+>>/.test(body); }
 function applyModule(body, mod){
@@ -8075,7 +8141,7 @@ const Composer = {
     copyAll2.onclick = ()=>Composer.copyAll();
     bottom.appendChild(copyAll2); comp.appendChild(bottom);
     this.wireCdai(comp);
-    this.wireAgent(comp); this.wireRecords(comp);
+    this.wireAgent(comp); this.wireRecords(comp); this.wireTwins(comp);
     this.applyOrder();
     this.paintUsual();
     window.scrollTo({top:0});
@@ -8155,6 +8221,7 @@ const Composer = {
       const v = {};
       Std.controls(sec.querySelector(".comp-body")).forEach(({key, el})=>{
         if (this.USUAL_SKIP.test(el.dataset.fl) || el.classList.contains("spick")) return;
+        if (el.dataset.twin) return;   // the disease type belongs to the patient in the room, never to a saved visit
         if (el.tagName === "SELECT") v[key] = {s:el.value};
         else if (typeof el._get === "function") v[key] = {w:el._get()};
       });
@@ -8164,6 +8231,9 @@ const Composer = {
   },
   usualApply(v){
     let n = 0;
+    // A saved visit never changes the disease type. Visits saved before 9.0 still hold one, so the
+    // type dropdowns are read first and put back after.
+    const keep = [...document.querySelectorAll("#composer select[data-twin]")].map(x=>[x, x.selectedIndex]);
     document.querySelectorAll("#composer .comp-section[data-idx]").forEach(sec=>{
       const s = this.tpl.sections[+sec.dataset.idx]; if (!s) return;
       if (v.off && Object.prototype.hasOwnProperty.call(v.off, s.title)) this.setSection(+sec.dataset.idx, !v.off[s.title]);
@@ -8171,6 +8241,7 @@ const Composer = {
       if (s.body.indexOf("<<MSKEXAM>>") > -1) { n += Std.use("p-mskabn", body); return; }
       if (v.f && v.f[s.title]) n += Std.apply(body, v.f[s.title]);
     });
+    keep.forEach(([x, i])=>{ if (x.isConnected && x.selectedIndex !== i) { x.selectedIndex = i; n = Math.max(0, n - 1); } });
     return n;
   },
   paintUsual(){
@@ -8239,6 +8310,7 @@ hint.textContent = "Pick the disease first. The MSK exam grid keeps its state, a
     });
     this.wireCdai(comp);
     this.wireAgent(comp); this.wireRecords(comp);
+    comp.querySelectorAll("select[data-twin]").forEach(x=>{ delete x.dataset.twin; }); this.wireTwins(comp);
     this.paintUsual();
   },
   // Osteoporosis plan: picking the medicine sets the plan line, the counseling for that medicine, and the
@@ -8260,6 +8332,24 @@ hint.textContent = "Pick the disease first. The MSK exam grid keeps its state, a
         if (plan) { if (!hit) plan.value = OMIT_LINE; else if (plan.value === OMIT_LINE) plan.value = "continue"; }
       });
     });
+  },
+  // Dropdowns that are the same question asked in more than one line, such as the disease type in the
+  // ID line, the history, and the assessment, move together. Pick once and every copy follows.
+  wireTwins(comp){
+    const fam = {};
+    comp.querySelectorAll("select[title]").forEach(sel=>{
+      const base = sel.title.replace(/\d+$/, ""); if (base === sel.title && !comp.querySelector('select[title="' + base + '2"]')) return;
+      const key = base + "|" + [...sel.options].map(o=>o.value.toLowerCase()).join("|");
+      (fam[key] = fam[key] || []).push(sel);
+    });
+    Object.values(fam).forEach(list=>{
+      if (list.length < 2) return;
+      list.forEach(sel=>{
+        if (sel.dataset.twin) return; sel.dataset.twin = "1";
+        sel.addEventListener("change", ()=>{ const k = Object.keys(fam).find(x=>fam[x].indexOf(sel) > -1); (fam[k] || []).forEach(o=>{ if (o !== sel && o.isConnected) o.selectedIndex = sel.selectedIndex; }); });
+      });
+    });
+    this._twins = fam;
   },
   wireRecords(comp){
     comp.querySelectorAll('.mpick[data-fl="records reviewed"]').forEach(box=>{
@@ -12284,6 +12374,23 @@ const SCREEN = {
 };
 
 const CHANGELOG = [
+  {v:"9.1", d:"December 2, 2026", items:[
+    "Osteoporosis: the DXA table moved out of the plan. In a follow-up the table leads the Interval History. In a new consult the table leads the history details in the HPI.",
+    "The plan keeps one bone density line, filled from the table: the lowest current T-score with the site and year, and the change since the prior scan. You type nothing extra.",
+    "An empty DXA table now stays out of the note, along with the plan line. The consult Objective points to the history only when the table holds a result."
+  ]},
+  {v:"9.0", d:"December 1, 2026", items:[
+    "The Idiopathic Inflammatory Myopathy note is now Myopathy and Myositis in the Disease list. The type dropdown leads with dermatomyositis and adds clinically amyopathic dermatomyositis, overlap myositis, statin-associated myopathy, and myopathy under evaluation.",
+    "Myopathy follow-up and consult: more dermatomyositis content. The history asks about skin, itch, calcinosis, raising the arms, swallowing, and breathing. The assessment adds the myositis antibody, muscle and skin status, current treatment, and a plan line.",
+    "Pick a disease type once. Dropdowns that ask the same question in more than one place, such as the myopathy type, RA serostatus, or the osteoporosis type, now move together.",
+    "The diagnosis line in the Disease History section and the follow-up sentence now print the type you picked, such as Dermatomyositis, in place of the umbrella name.",
+    "My usual visit leaves the disease type alone. The type belongs to the patient in the room, so a saved visit no longer stores or changes the type.",
+    "Myopathy exam. Tap every skin finding you see, such as heliotrope rash plus Gottron papules. Strength is four dropdowns set to 5 out of 5, so change each group you find weak. The four typed strength blanks are gone."
+  ]},
+  {v:"8.9", d:"December 1, 2026", items:[
+    "Osteoporosis, calcium intake: tap diet, supplement, or both, and type how much in the box beside the chips. The line prints, for example, Calcium intake: diet and supplement, 1200 mg daily. This applies to the follow-up and the consult.",
+    "Osteoporosis, exercise: weight-bearing exercise now takes the type, such as walking, stair climbing, dancing, or weights, with a box for how often. A new balance exercise line offers tai chi, yoga, single-leg stands, heel-to-toe walking, or a physical therapy program."
+  ]},
   {v:"8.8", d:"December 1, 2026", items:[
     "Interest in pregnancy is optional now. The line in the Disease History section is a dropdown that prints only after you pick: no, yes, currently pregnant, or not applicable."
   ]},
