@@ -198,6 +198,10 @@
   textarea.story.secfree.tall{min-height:96px;}
   .dxa{display:block; margin:4px 0; overflow-x:auto;}
   .dxaecho.empty{color:var(--muted); font-style:italic; font-size:.82rem;}
+  .genline.gen-off{text-decoration:line-through; color:var(--muted); opacity:.65;}
+  .ln.ln-hide{display:none;}
+  .agtext{color:var(--ink);} .agtext.empty{color:var(--muted); font-style:italic; font-size:.82rem;}
+  .btn.small.agx{margin-left:8px; padding:1px 8px; font-size:.72rem;}
   .dxa table{border-collapse:collapse; font-size:.82rem;}
   .dxa th{font-weight:600; color:var(--muted); text-align:left; padding:3px 8px 3px 0; white-space:nowrap;}
   .dxa td{padding:2px 8px 2px 0; white-space:nowrap; color:var(--muted); font-size:.78rem;}
@@ -404,7 +408,7 @@
 <body>
 
 <header class="app">
-  <div class="brand"><h1>Rheum<span class="pad">Pad</span></h1><small>charting companion · no PHI · <b id="buildstamp">v9.1</b></small></div>
+  <div class="brand"><h1>Rheum<span class="pad">Pad</span></h1><small>charting companion · no PHI · <b id="buildstamp">v9.2</b></small></div>
   <div class="searchwrap"><span class="mag">&#128269;</span>
     <input id="globalsearch" type="text" autocomplete="off" placeholder="Search everything: phrases, handouts, tools, codes. Press . to start">
   </div>
@@ -1719,7 +1723,7 @@ Los mensajes por el portal se responden en {response} días hábiles. En una eme
      "- Erosive disease: {erosive:no radiographic erosions|erosions present|not yet imaged}. Hand and foot radiographs {films:not indicated today|ordered today|due in 12 months}."
    ].join("\n"),
    lab:"",
-   ex:"Detailed joint exam performed, see the MSK exam. No rheumatoid nodules.",
+   ex:"Hands: {hand exam:+no rheumatoid nodules or deformity|rheumatoid nodules^no rheumatoid nodules|ulnar deviation|swan neck deformity|boutonniere deformity|MCP subluxation|incomplete fist|reduced grip strength}.\nExtra-articular: {extra-articular exam:+omit this line|no extra-articular findings|scleritis|episcleritis|dry eyes|dry mouth|basilar crackles|pleural rub|leg ulcer|peripheral neuropathy}.\nJoints: {joint exam pointer:see the MSK exam below|omit this line}.",
    hpi:"presenting with {onset:additive|migratory|symmetric|asymmetric} {distribution:small joint|large joint|small and large joint} pain and swelling for {duration}. Morning stiffness {stiffness:none|under 15 minutes|15 to 30 minutes|30 to 60 minutes|over 1 hour}. Involved joints: ***. Prior treatment: {prior:none|NSAIDs|prednisone|methotrexate|other DMARD}. Function and grip strength: ***.",
    npobj:"Serologies: RF ***, CCP ***, ANA ***.\nInflammatory markers: ESR ***, CRP ***.\nHepatitis B, hepatitis C, HIV, and QuantiFERON as below prior to DMARD initiation."},
 
@@ -1757,7 +1761,7 @@ Los mensajes por el portal se responden en {response} días hábiles. En una eme
      "- Pregnancy planning and medication compatibility discussed: ***"
    ].join("\n"),
    lab:"[[LAB:C3]]\n[[LAB:C4]]\nAnti-dsDNA: ***\nUrinalysis with microscopy: ***\nUrine protein-to-creatinine ratio: ***",
-   ex:"Skin: {rash:no active rash|malar erythema sparing nasolabial folds|discoid lesions|photodistributed rash}. Oral mucosa: {oral:no ulcers|palatal ulcers}. No alopecia. No digital ulcers. Joint exam: ***.",
+   ex:"Skin: {skin exam:+no malar, discoid, or photosensitive rash|malar rash^no malar rash|discoid lesions^no discoid lesions|photodistributed rash|subacute cutaneous lesions|periungual erythema|livedo reticularis^no livedo|palpable purpura^no purpura|digital vasculitic lesions|cutaneous ulcers}.\nHair: {hair exam:+no alopecia|non-scarring alopecia|scarring alopecia|short broken frontal hairs}.\nMouth and nose: {mouth exam:+no oral or nasal ulcers|hard palate ulcers^no oral ulcers|buccal ulcers|nasal septal ulceration|dry mucosa}.\nJoints: {joint exam pointer:see the MSK exam below|no synovitis|reducible Jaccoud deformities|omit this line}.\nLymph nodes: {lymph node exam:+omit this line|no lymphadenopathy|cervical lymphadenopathy|axillary lymphadenopathy|generalized lymphadenopathy}.\nCardiopulmonary: {cardiopulmonary exam:+omit this line|clear lungs with no rub or murmur|pericardial rub|pleural rub|reduced breath sounds at a base|bibasilar crackles|new murmur}.\nAbdomen: {abdomen exam:+omit this line|soft and nontender|splenomegaly|hepatomegaly|diffuse tenderness}.\nEdema: {edema exam:+omit this line|no edema|periorbital edema|lower extremity edema}.\nVascular: {vascular exam:+omit this line|warm digits with no color change|Raynaud color change|digital ischemia}.\nNerves and cognition: {neurologic exam:+omit this line|no focal deficit|cognitive slowing|focal deficit|peripheral neuropathy|cranial nerve deficit}.",
    hpi:"presenting with {presentation:polyarthralgia|rash|fatigue|cytopenias|renal abnormality|positive ANA} for {duration}. Reviewed for photosensitivity, malar or discoid rash, oral ulcers, alopecia, serositis, Raynaud phenomenon, sicca, thrombosis, and pregnancy loss. Pertinent positives: ***.",
    npobj:"Serologies: ANA *** (pattern ***, titer ***), dsDNA ***, Sm ***, RNP ***, SSA ***, SSB ***, C3 ***, C4 ***.\nAntiphospholipid panel: lupus anticoagulant ***, anticardiolipin ***, beta-2 glycoprotein I ***.\nUrinalysis with microscopy and urine protein-to-creatinine ratio: ***."},
 
@@ -1785,7 +1789,7 @@ Los mensajes por el portal se responden en {response} días hábiles. En una eme
      "- Cardiometabolic risk reviewed: weight, lipids, blood pressure, and glucose with primary care."
    ].join("\n"),
    lab:"",
-   ex:"Skin: psoriatic plaques {plaques:absent today|scalp|extensor surfaces|intergluteal|multiple sites}. Nails: {nailex:normal|pitting|onycholysis}. Dactylitis: ***. Enthesitis: ***. Joint exam: ***.",
+   ex:"Skin: {skin exam:+no psoriatic plaques|scalp plaques|elbow plaques|knee plaques|trunk plaques|intergluteal psoriasis|umbilical psoriasis|palmoplantar psoriasis|inverse psoriasis|guttate lesions}{body surface area:?, body surface area }.\nNails: {nail exam:+no nail changes|pitting^no pitting|onycholysis^no onycholysis|oil drop discoloration|subungual hyperkeratosis|nail dystrophy}.\nDactylitis: {dactylitis exam:+none|@ finger #|@ toe #|residual digit thickening}.\nEntheses: {enthesis exam:+no entheseal tenderness|@ Achilles tenderness|@ plantar fascia tenderness|@ lateral epicondyle tenderness|@ patellar tendon tenderness|@ iliac crest tenderness}.\nJoints: {joint exam pointer:see the MSK exam below|omit this line}.\nSpine: {spine exam:+omit this line|full range of motion|reduced lumbar flexion|reduced cervical rotation|sacroiliac tenderness}.",
    hpi:"presenting with {presentation:joint pain and swelling|heel pain|swollen digit|back pain} for {duration} in the setting of {psoriasis:known plaque psoriasis|scalp psoriasis|nail changes only|family history of psoriasis}. Reviewed for dactylitis, enthesitis, inflammatory back pain, uveitis, and inflammatory bowel disease. Pertinent positives: ***.",
    npobj:"Serologies: RF ***, CCP ***, ANA ***.\nInflammatory markers: ESR ***, CRP ***.\nRadiographs of hands, feet, and pelvis: ***."},
 
@@ -1811,7 +1815,7 @@ Los mensajes por el portal se responden en {response} días hábiles. En una eme
      "- Smoking cessation reviewed where applicable."
    ].join("\n"),
    lab:"",
-   ex:"Spine: {spine:full range of motion|reduced lumbar flexion|reduced cervical rotation}. Modified Schober ***  cm. Chest expansion *** cm. Sacroiliac tenderness: {si:absent|present}. Enthesitis: ***. Peripheral joint exam: ***.",
+   ex:"Spine: {spine exam:+full range of motion|reduced lumbar flexion|reduced lumbar extension|reduced lateral flexion|reduced cervical rotation|thoracic kyphosis|loss of lumbar lordosis}.\nSacroiliac joints: {sacroiliac exam:+nontender with negative FABER|@ sacroiliac tenderness|@ FABER positive}.\nEntheses: {enthesis exam:+no entheseal tenderness|@ Achilles tenderness|@ plantar fascia tenderness|@ lateral epicondyle tenderness|@ patellar tendon tenderness|@ iliac crest tenderness}.\nPeripheral joints: {joint exam pointer:see the MSK exam below|no peripheral synovitis|omit this line}.\nModified Schober: {modified Schober in cm:?}\nChest expansion: {chest expansion in cm:?}\nOcciput to wall: {occiput to wall in cm:?}\nDactylitis: {dactylitis exam:+omit this line|none|@ finger #|@ toe #}.\nEyes: {eye exam:+omit this line|no redness or photophobia|@ eye redness|@ eye photophobia}.\nSkin and nails: {skin exam:+omit this line|no psoriasis|psoriatic plaques|nail pitting}.",
    hpi:"presenting with {presentation:chronic low back pain|buttock pain|neck pain|peripheral arthritis} for {duration}, with onset before age 45. Inflammatory features: morning stiffness over 30 minutes, improvement with exercise, no improvement with rest, nocturnal pain with improvement on arising. Reviewed for uveitis, psoriasis, inflammatory bowel disease, dactylitis, enthesitis, and family history of spondyloarthritis. Pertinent positives: ***.",
    npobj:"HLA-B27: ***. ESR ***, CRP ***.\nRadiographs of the sacroiliac joints: ***.\nMRI of the sacroiliac joints without contrast: ***."},
 
@@ -1840,11 +1844,11 @@ Los mensajes por el portal se responden en {response} días hábiles. En una eme
      "- Minimize alcohol and shellfish, avoid liver and organ meats, and maintain hydration."
    ].join("\n"),
    lab:"Serum uric acid: ***\n[[LAB:CREATININE]]",
-   ex:"Joint exam: {joint:no active synovitis|warm swollen joint at ***}. Tophi: {tophiex:none identified|present at ***}. Skin overlying involved joints: ***.",
+   ex:"Joints: {gout joint exam:+no warm or swollen joint|@ first MTP arthritis|@ ankle arthritis|@ midfoot arthritis|@ knee arthritis|@ wrist arthritis|@ elbow arthritis|@ finger joint arthritis}.\nTophi: {tophus exam:+none|@ olecranon tophus|@ finger tophi|@ toe tophi|@ ear tophus|@ Achilles tophus|draining tophus}.\nBursae: {bursa exam:+no olecranon or prepatellar bursitis|@ olecranon bursitis|@ prepatellar bursitis}.\nOther joints: {joint exam pointer:see the MSK exam below|omit this line}.\nOverlying skin: {overlying skin exam:+omit this line|intact with no erythema|erythema|desquamation|ulceration over a tophus}.",
    hpi:"presenting with {presentation:recurrent acute monoarthritis|podagra|polyarticular flares|asymptomatic hyperuricemia|tophaceous deposits} for {duration}. Flare frequency ***. Prior crystal confirmation: {crystals:yes, monosodium urate identified|no aspiration performed}. Diuretic use, alcohol intake, renal function, and dietary triggers reviewed. Pertinent positives: ***.",
    npobj:"Serum uric acid ***, creatinine ***, eGFR ***.\nSynovial fluid analysis: ***.\nRadiographs or dual-energy CT if obtained: ***."},
 
-  {k:"pmrgca", n:"Polymyalgia Rheumatica and Giant Cell Arteritis", cat:"PMR/GCA",
+  {k:"pmrgca", noMsk:true, n:"Polymyalgia Rheumatica and Giant Cell Arteritis", cat:"PMR/GCA",
    dx:"{pmrgca:polymyalgia rheumatica|giant cell arteritis|giant cell arteritis with polymyalgia rheumatica}",
    imm:true,
    iv:[
@@ -1867,7 +1871,7 @@ Los mensajes por el portal se responden en {response} días hábiles. En una eme
      "- Monitored for hyperglycemia, blood pressure, and weight while on glucocorticoids."
    ].join("\n"),
    lab:"[[LAB:GLUCOSE]]\nHemoglobin A1c (if on glucocorticoids): ***",
-   ex:"Temporal arteries: {ta:nontender, normal pulsation bilaterally|tender|nodular|pulseless}. Scalp: {scalpex:nontender|tender}. Shoulder and hip girdle: {girdle:full range of motion|painful restricted abduction|painful restricted hip flexion}. No proximal weakness on confrontation testing. Blood pressure and pulses symmetric in both arms.",
+   ex:"Shoulders: {shoulder exam:+full active range of motion without pain|@ painful active abduction|@ reduced active abduction|@ reduced passive motion|@ subacromial tenderness|@ bicipital tenderness}.\nHips: {hip exam:+full range of motion without pain|@ painful hip flexion|@ reduced internal rotation|@ trochanteric tenderness}.\nStrength: {strength exam:+proximal strength 5/5|limited by pain|proximal weakness}.\nPeripheral joints: {peripheral joint exam:+no synovitis|@ wrist synovitis|@ MCP synovitis|@ knee effusion|pitting edema of the hands|pitting edema of the feet}.\nTemporal arteries: {temporal artery exam:+nontender with normal pulses bilaterally|@ temporal tenderness|@ temporal thickening|@ temporal nodularity|@ temporal pulse reduced|@ temporal pulse absent}.\nScalp: {scalp exam:+nontender|scalp tenderness|scalp necrosis}.\nVision: {vision exam:+omit this line|visual fields full to confrontation|visual field defect|afferent pupillary defect|diplopia on gaze testing|ptosis}.\nPulses: {pulse exam:+omit this line|arm pulses symmetric|@ radial pulse reduced|@ brachial pulse reduced|@ carotid pulse reduced}.\nBruits: {bruit exam:+omit this line|no carotid or subclavian bruit|@ carotid bruit|@ subclavian bruit|@ axillary bruit|aortic regurgitation murmur}.\nBlood pressure, right and left arm: {right and left arm pressures:?}\nNeck: {neck exam:+omit this line|full range of motion|painful rotation|reduced rotation}.",
    hpi:"presenting with {presentation:new bilateral shoulder and hip girdle pain and stiffness|new headache|jaw claudication|visual loss|constitutional symptoms} for {duration}. Reviewed for cranial ischemic symptoms, limb claudication, fever, weight loss, and night sweats. Pertinent positives: ***.",
    npobj:"ESR ***, CRP ***, CBC ***, comprehensive metabolic panel ***.\nTemporal artery color Doppler ultrasound: *** (obtained before or as early as possible after starting glucocorticoids, ideally within one week).\nTemporal artery biopsy: *** (performed within two to four weeks of starting treatment when indicated).\nLarge-vessel imaging (CTA, MRA, or PET-CT) if obtained: ***."}
 
@@ -1900,11 +1904,11 @@ Los mensajes por el portal se responden en {response} días hábiles. En una eme
      "- Counseled to report persistent unilateral parotid enlargement or new lymphadenopathy given lymphoma risk."
    ].join("\n"),
    lab:"IgG: ***\nC4: ***\nSPEP with immunofixation: ***",
-   ex:"Eyes: no conjunctival injection, no scleral icterus. Oral mucosa: {oralex:moist|dry, tongue adherent to tongue blade|erythematous}, dentition {dent:intact|multiple restorations|caries present}. Parotid and submandibular glands: {gland:not enlarged, nontender|enlarged}. No cervical lymphadenopathy. Joint exam: ***.",
+   ex:"Eyes: {eye exam:+no conjunctival injection|conjunctival injection|reduced tear meniscus|blepharitis}.\nMouth: {mouth exam:+moist mucosa with a salivary pool|dry mucosa|tongue blade sticks|absent salivary pool|fissured tongue|angular cheilitis|oral candidiasis|dental caries}.\nSalivary glands: {salivary gland exam:+parotid and submandibular glands not enlarged|@ parotid enlargement|@ parotid tenderness|@ submandibular enlargement|firm or nodular parotid}.\nLymph nodes: {lymph node exam:+no cervical lymphadenopathy|cervical lymphadenopathy|generalized lymphadenopathy}.\nJoints: {joint exam pointer:see the MSK exam below|no synovitis|omit this line}.\nSkin: {skin exam:+omit this line|no purpura or annular erythema|lower extremity purpura|annular erythema|xerosis|Raynaud changes}.\nLungs: {lung exam:+omit this line|clear|crackles}.\nPeripheral nerves: {nerve exam:+omit this line|sensation intact|stocking sensory loss|cranial neuropathy}.\nSchirmer at 5 minutes: {Schirmer in mm:?}",
    hpi:"presenting with {presentation:dry eyes and dry mouth|parotid swelling|fatigue and arthralgia|positive SSA antibody} for {duration}. Reviewed for ocular and oral dryness, salivary swelling, dental caries, vaginal dryness, arthralgia, Raynaud phenomenon, neuropathy, and lymphadenopathy. Medication review for anticholinergic contributors performed. Pertinent positives: ***.",
    npobj:"Serologies: ANA ***, SSA/Ro ***, SSB/La ***, RF ***, IgG ***, C3 ***, C4 ***, SPEP ***.\nSchirmer test or ocular staining score: ***.\nMinor salivary gland biopsy if performed: ***."},
 
-  {k:"myositis", n:"Myopathy and Myositis", cat:"Myositis",
+  {k:"myositis", noMsk:true, n:"Myopathy and Myositis", cat:"Myositis",
    dx:"{myotype:dermatomyositis|clinically amyopathic dermatomyositis|polymyositis|immune-mediated necrotizing myopathy|antisynthetase syndrome|overlap myositis|inclusion body myositis|statin-associated myopathy|myopathy under evaluation}",
    imm:true,
    iv:[
@@ -1935,11 +1939,11 @@ Los mensajes por el portal se responden en {response} días hábiles. En una eme
      "- Physical and occupational therapy: {rehab:omit this line|ongoing|referred today|declined}"
    ].join("\n"),
    lab:"CK: ***\nAldolase: ***\n[[LAB:AST]]\n[[LAB:ALT]]",
-   ex:"Skin: {skinex:+no Gottron papules, heliotrope rash, or mechanic hands|Gottron papules^no Gottron papules|elbow or knee Gottron sign|heliotrope rash^no heliotrope rash|V sign^no V sign|shawl sign^no shawl sign|holster sign|mechanic hands^no mechanic hands|periungual erythema|scalp erythema|calcinosis|cutaneous ulceration}. Strength: neck flexors {neck flexors:5|4+|4|4-|3|2|1|0}/5, deltoids {deltoids:5|4+|4|4-|3|2|1|0}/5, hip flexors {hip flexors:5|4+|4|4-|3|2|1|0}/5, distal strength {distal strength:5|4+|4|4-|3|2|1|0}/5. Chair rise: {chair rise:without using the arms|uses the arms|unable}. No muscle tenderness. Gait: {gait:normal|waddling|antalgic}. Lungs: {lungs:clear|bibasilar inspiratory crackles}.",
+   ex:"Skin: {skin exam:+no Gottron papules, heliotrope rash, or mechanic hands|Gottron papules^no Gottron papules|elbow or knee Gottron sign|heliotrope rash^no heliotrope rash|V sign^no V sign|shawl sign^no shawl sign|holster sign|mechanic hands^no mechanic hands|periungual erythema|scalp erythema|calcinosis|cutaneous ulceration}.\nStrength: neck flexors {neck flexors:5|4+|4|4-|3|2|1|0}/5, deltoids {deltoids:5|4+|4|4-|3|2|1|0}/5, hip flexors {hip flexors:5|4+|4|4-|3|2|1|0}/5, distal strength {distal strength:5|4+|4|4-|3|2|1|0}/5.\nChair rise: {chair rise:without using the arms|uses the arms|unable}.\nMuscle: {muscle exam:+no muscle tenderness or atrophy|proximal muscle tenderness|proximal muscle atrophy|forearm and quadriceps atrophy}.\nLungs: {lung exam:+clear|bibasilar fine crackles|tachypnea at rest}.\nGait: {gait exam:+omit this line|normal|waddling|antalgic}.\nSwallowing and voice: {swallow exam:+omit this line|normal voice and swallow|nasal speech|dysphonia|coughs with a water swallow}.\nJoints: {joint exam:+omit this line|no synovitis|synovitis of the hands|see the MSK exam below}.",
    hpi:"presenting with {presentation:proximal muscle weakness|rash|elevated CK|dyspnea|dysphagia} for {duration}. Reviewed for difficulty rising from a chair, climbing stairs, lifting overhead, dysphagia, dyspnea, arthralgia, Raynaud phenomenon, and rash. Statin and other myotoxic exposures reviewed. Pertinent positives: ***.",
    npobj:"CK ***, aldolase ***, AST ***, ALT ***, LDH ***.\nMyositis antibody panel: ***.\nEMG and nerve conduction studies: ***. MRI of the thigh: ***. Muscle biopsy: ***.\nPulmonary function tests and high-resolution chest CT: ***.\nAge-appropriate and antibody-directed malignancy screening: ***."},
 
-  {k:"ssc", n:"Systemic Sclerosis", cat:"Scleroderma",
+  {k:"ssc", noMsk:true, n:"Systemic Sclerosis", cat:"Scleroderma",
    dx:"{ssctype:limited cutaneous|diffuse cutaneous} systemic sclerosis",
    imm:true,
    iv:[
@@ -1964,11 +1968,11 @@ Los mensajes por el portal se responden en {response} días hábiles. En una eme
      "- Skin care, hand therapy, and range of motion exercises reviewed."
    ].join("\n"),
    lab:"[[LAB:CREATININE]]\nNT-proBNP: ***\nUrinalysis: ***",
-   ex:"Skin: {skinex:no sclerodactyly|sclerodactyly|proximal skin thickening|digital pitting scars|telangiectasias|calcinosis}. Modified Rodnan skin score ***. Nailfold capillaries: {caps:normal|dilated loops|dropout}. Digits: {digits:no ulcers, well perfused|active ulcer at ***}. Oral aperture: {aperture:normal|reduced}. Lungs: {lungsex:clear|bibasilar fine inspiratory crackles}. Cardiovascular: {cv:RRR, no m/g/r|accentuated P2}.",
+   ex:"Skin: {skin exam:+no skin thickening|sclerodactyly^no sclerodactyly|puffy fingers|forearm skin thickening|upper arm skin thickening|trunk skin thickening|leg skin thickening|facial skin tightening|salt-and-pepper dyspigmentation}.\nHands: {hand exam:+no digital pits, ulcers, or calcinosis|digital pitting scars|active digital ulcer|healed digital ulcer|calcinosis|flexion contractures|tendon friction rubs|reduced fist closure}.\nTelangiectasia: {telangiectasia exam:+none|facial telangiectasia|palmar telangiectasia|lip telangiectasia}.\nMouth: {mouth exam:+normal oral aperture|reduced oral aperture|perioral furrowing|dry mucosa}.\nLungs: {lung exam:+clear|bibasilar fine crackles|decreased breath sounds}.\nHeart: {heart exam:+regular rhythm with no loud P2|loud P2|right ventricular heave|jugular venous distension|lower extremity edema|irregular rhythm}.\nModified Rodnan skin score: {Rodnan score of 51:?}\nNailfold capillaries: {nailfold exam:+omit this line|normal pattern|dilated capillary loops|giant capillaries|capillary dropout|microhemorrhages}.\nRaynaud: {Raynaud exam:+omit this line|no color change on exam|digital pallor|digital cyanosis}.\nAbdomen: {abdomen exam:+omit this line|soft and nontender|distension|epigastric tenderness}.\nJoints and muscle: {joint exam:+omit this line|no synovitis with full strength|synovitis|proximal weakness|joint contractures|see the MSK exam below}.",
    hpi:"presenting with {presentation:Raynaud phenomenon|skin thickening|digital ulcers|reflux|dyspnea|positive ANA} for {duration}. Reviewed for Raynaud attacks, digital ulceration, skin tightening, telangiectasias, calcinosis, reflux, dysphagia, bowel dysmotility, dyspnea, and blood pressure elevation. Pertinent positives: ***.",
    npobj:"Serologies: ANA *** (pattern ***), centromere ***, Scl-70 ***, RNA polymerase III ***.\nNailfold capillaroscopy: ***.\nPulmonary function tests with DLCO: ***. Transthoracic echocardiogram: ***. High-resolution chest CT: ***.\nCreatinine ***, urinalysis ***, NT-proBNP ***."},
 
-  {k:"anca", n:"ANCA-Associated Vasculitis", cat:"Vasculitis",
+  {k:"anca", noMsk:true, n:"ANCA-Associated Vasculitis", cat:"Vasculitis",
    dx:"{ancatype:granulomatosis with polyangiitis|microscopic polyangiitis|eosinophilic granulomatosis with polyangiitis}",
    imm:true,
    iv:[
@@ -1993,11 +1997,11 @@ Los mensajes por el portal se responden en {response} días hábiles. En una eme
      "- Counseled to report hemoptysis, new sinus symptoms, dark urine, or new numbness promptly."
    ].join("\n"),
    lab:"[[LAB:CREATININE]]\nUrinalysis with microscopy: ***\nUrine protein-to-creatinine ratio: ***\nQuantitative immunoglobulins: ***\nCD19 count (if on rituximab): ***",
-   ex:"HEENT: nasal mucosa {nasal:normal|crusting|septal perforation|saddle nose deformity}, oropharynx {oro:clear|ulceration}, tympanic membranes {tm:normal|effusion}. Lungs: {lungsex:clear|crackles|wheezes}. Skin: {skinex:no purpura|palpable purpura|nodules|ulcers}. Neurologic: {neuroex:sensation and strength intact|distal sensory deficit|foot drop}. Extremities: {edemaex:no edema|pitting edema}.",
+   ex:"Ear, nose, throat: {ENT exam:+no nasal crusting, saddle nose, or oral ulcers|nasal crusting|septal perforation|saddle nose deformity|oral ulcers|sinus tenderness|reduced hearing|middle ear effusion}.\nEyes: {eye exam:+no scleritis or episcleritis|scleritis|episcleritis|conjunctival injection|proptosis}.\nLungs: {lung exam:+clear|crackles|wheeze|decreased breath sounds}.\nSkin: {skin exam:+no purpura, nodules, or ulcers|lower extremity purpura|livedo|subcutaneous nodules|digital infarcts|skin ulcers|splinter hemorrhages}.\nPeripheral nerves: {nerve exam:+no foot drop or wrist drop, sensation intact|@ foot drop|@ wrist drop|asymmetric sensory loss|stocking sensory loss|cranial nerve palsy}.\nExtremities: {edema exam:+no edema|pitting edema}.\nHeart: {heart exam:+omit this line|regular rhythm with no murmur or rub|new murmur|pericardial rub}.\nAbdomen: {abdomen exam:+omit this line|soft and nontender|diffuse tenderness}.\nJoints: {joint exam:+omit this line|no synovitis|synovitis|see the MSK exam below}.",
    hpi:"presenting with {presentation:sinonasal symptoms|hemoptysis|renal abnormality|neuropathy|constitutional symptoms|positive ANCA} for {duration}. Reviewed for sinus crusting, epistaxis, hearing loss, cough, hemoptysis, dyspnea, hematuria, edema, purpura, numbness, and weakness. Pertinent positives: ***.",
    npobj:"ANCA ***, MPO ***, PR3 ***.\nCreatinine ***, urinalysis with microscopy ***, urine protein-to-creatinine ratio ***.\nChest imaging: ***. Sinus imaging: ***. Biopsy: ***.\nHepatitis B, hepatitis C, HIV, QuantiFERON, and quantitative immunoglobulins prior to immunosuppression."},
 
-  {k:"op", n:"Osteoporosis", cat:"Bone",
+  {k:"op", noMsk:true, n:"Osteoporosis", cat:"Bone",
    dx:"{optype:postmenopausal osteoporosis|glucocorticoid-induced osteoporosis|osteoporosis|osteopenia}",
    imm:false, noVax:true, noPreg:true, noRos:true,
    iv:[
@@ -2020,27 +2024,27 @@ Los mensajes por el portal se responden en {response} días hábiles. En una eme
    ap:[
      "{optype2:Postmenopausal osteoporosis|Glucocorticoid-induced osteoporosis|Osteoporosis|Osteopenia}, fracture risk {risk:high|very high|moderate|low}.",
      "- Bone density: {DXA summary:&s}",
-     "- Fracture history: {fracture history:+omit this line|no fragility fractures|vertebral fracture|hip fracture|wrist fracture|humerus fracture|pelvic fracture|fracture in the past 12 months|more than one fracture}",
-     "- FRAX 10-year risk: major osteoporotic fracture *** percent, hip *** percent.",
-     "- FRAX adjustment: {FRAX adjustment:omit this line|glucocorticoid dose above 7.5 mg daily, with major osteoporotic fracture risk multiplied by 1.15 and hip fracture risk by 1.2|trabecular bone score}.",
-     "- Secondary workup: {secondary workup:+omit this line|unremarkable|pending|vitamin D deficiency under repletion|elevated PTH|high urine calcium|abnormal SPEP|low testosterone|positive celiac serology}",
      "- Osteoporosis medicine: {osteoporosis medicine:none|alendronate (Fosamax)|risedronate (Actonel)|ibandronate (Boniva)|zoledronic acid (Reclast)|denosumab (Prolia)|teriparatide (Forteo)|abaloparatide (Tymlos)|romosozumab (Evenity)|raloxifene (Evista)}",
-     "- Reason for this choice: {reason for this choice:+omit this line|very high fracture risk, so an anabolic medicine comes first|high fracture risk|recent fracture|oral bisphosphonate not suitable with reflux or esophageal disease|reduced kidney function|inadequate response to a prior medicine|side effects with a prior medicine|patient preference after shared decision-making}",
      "- Plan for the medicine: {medicine plan:omit this line|start today|continue|switch to this medicine from the prior one|drug holiday|stop}",
+     "- Reason for this choice: {reason for this choice:+omit this line|very high fracture risk, so an anabolic medicine comes first|high fracture risk|recent fracture|oral bisphosphonate not suitable with reflux or esophageal disease|reduced kidney function|inadequate response to a prior medicine|side effects with a prior medicine|patient preference after shared decision-making}",
      "- Counseling: {medicine counseling:omit this line|oral bisphosphonate is taken on an empty stomach with a full glass of water, staying upright for 30 minutes after. Need for a drug holiday reassessed after 5 years.|zoledronic acid is one infusion a year, with creatinine and calcium checked before each dose. Flu-like symptoms for 1 to 3 days after the first infusion reviewed. Need for a drug holiday reassessed after 3 years.|denosumab is one injection every 6 months, on time. Counseled that a missed or delayed dose risks rapid bone loss and vertebral fractures, and that a follow-on antiresorptive is required if denosumab stops. Calcium and vitamin D confirmed adequate before each dose.|anabolic therapy is a daily injection, usually for up to 2 years, followed by an antiresorptive to keep the gain.|romosozumab is a monthly injection for 12 months, followed by an antiresorptive. Not used within 12 months of a heart attack or stroke.|raloxifene lowers vertebral fracture risk. Blood clot risk and hot flashes reviewed.}",
      "- After this medicine: {sequence plan:omit this line|reassess after 5 years. A patient at lower risk by then is a candidate for a drug holiday, and a patient still at high risk continues up to 10 years or changes medicine.|reassess after 3 yearly infusions. A patient at lower risk by then is a candidate for a drug holiday, and a patient still at high risk continues up to 6 years.|no drug holiday on denosumab. If denosumab stops, a bisphosphonate starts when the next dose would be due, zoledronic acid or alendronate, to prevent rebound bone loss and vertebral fractures.|after the course, usually up to 2 years, a bisphosphonate or denosumab follows right away to keep the bone gained.|after 12 monthly doses, an antiresorptive follows right away to keep the bone gained: alendronate, zoledronic acid, or denosumab. The benefit fades without the follow-on medicine.|the bone benefit ends when raloxifene stops, so a follow-on medicine is planned if raloxifene stops.}",
      "- Safety checks: {safety checks:omit this line|calcium, vitamin D, and kidney function confirmed before starting. Not used with an eGFR under 30 to 35 or a disorder that slows esophageal emptying.|creatinine clearance of 35 or higher, calcium, and vitamin D confirmed before each infusion. Good hydration before the infusion.|calcium and vitamin D confirmed before each dose. Closer calcium monitoring with advanced kidney disease, since severe low calcium is reported.|calcium checked before starting. Not used with Paget disease, prior radiation to bone, bone metastases, or an unexplained high alkaline phosphatase.|calcium and vitamin D confirmed before starting. Not used within 12 months of a heart attack or stroke, and cardiovascular risk weighed for everyone else.|not used with a history of blood clots. A fit when lowering breast cancer risk is also a goal.}",
      "- Rare risks: {rare risks:omit this line|osteonecrosis of the jaw and atypical femur fracture reviewed. Counseled to report new thigh or groin pain and to tell the dentist about this medicine.}",
+     "- Fracture history: {fracture history:+omit this line|no fragility fractures|vertebral fracture|hip fracture|wrist fracture|humerus fracture|pelvic fracture|fracture in the past 12 months|more than one fracture}",
+     "- FRAX 10-year risk, major osteoporotic fracture and hip: {major % and hip %:?}",
+     "- FRAX adjustment: {FRAX adjustment:omit this line|glucocorticoid dose above 7.5 mg daily, with major osteoporotic fracture risk multiplied by 1.15 and hip fracture risk by 1.2|trabecular bone score}.",
+     "- Secondary workup: {secondary workup:+omit this line|unremarkable|pending|vitamin D deficiency under repletion|elevated PTH|high urine calcium|abnormal SPEP|low testosterone|positive celiac serology}",
      "- Calcium 1000 to 1200 mg daily from diet and supplement combined, and vitamin D to maintain a 25-hydroxyvitamin D level above 30 ng/mL.",
      "- Fall prevention, weight-bearing and balance exercise, tobacco, and alcohol reviewed.",
      "- Next DXA in {dxaint:2 years|1 year|3 years}."
    ].join("\n"),
    lab:"Secondary workup:\nCalcium: ***    Albumin: ***    Creatinine: ***\n25-hydroxyvitamin D: ***\nPTH: ***\nAlkaline phosphatase: ***    TSH: ***\nSPEP: ***    Tissue transglutaminase: ***\n24-hour urine calcium and creatinine: ***",
-   ex:"General: {posture:no kyphosis|thoracic kyphosis}. Height *** measured today. Gait and balance: {gaitex:steady, normal tandem gait|unsteady}. Timed up and go: *** seconds. Spine: {spineex:no midline tenderness|midline tenderness at ***}. No new deformity.",
+   ex:"Posture: {posture exam:+no kyphosis|thoracic kyphosis|forward head posture|ribs close to the pelvis}.\nSpine: {spine exam:+no midline tenderness|thoracic midline tenderness|lumbar midline tenderness|paraspinal tenderness}.\nGait and balance: {gait exam:+steady gait with normal tandem walk|unsteady gait|unable to tandem walk|uses a cane|uses a walker}.\nHeight today: {height today:?}\nTimed up and go: {timed up and go in seconds:?}\nChair rise: {chair rise exam:+omit this line|rises without using the arms|uses the arms to rise|unable to rise}.\nTeeth and jaw: {dental exam:+omit this line|no exposed bone or dental infection|poor dentition|exposed jaw bone}.",
    hpi:"presenting for evaluation of {presentation:low bone density on DXA|fragility fracture|glucocorticoid exposure|height loss|secondary osteoporosis} for {duration}. Reviewed fracture history, falls, height loss, family history of hip fracture, calcium and vitamin D intake, tobacco and alcohol use, glucocorticoid exposure, and prior osteoporosis therapy. Pertinent positives: ***.",
    npobj:"{DXA pointer:&p}\nVertebral fracture assessment or thoracolumbar radiographs: ***."},
 
-  {k:"fibro", n:"Fibromyalgia", cat:"Fibromyalgia",
+  {k:"fibro", noMsk:true, n:"Fibromyalgia", cat:"Fibromyalgia",
    dx:"fibromyalgia",
    imm:false,
    iv:[
@@ -2066,7 +2070,7 @@ Los mensajes por el portal se responden en {response} días hábiles. En una eme
      "- Patient education handout provided."
    ].join("\n"),
    lab:"TSH: ***\nVitamin D: ***",
-   ex:"General: well appearing, no acute distress. Musculoskeletal: no synovitis, no joint swelling, full range of motion throughout. Widespread soft tissue tenderness at *** sites. Strength 5/5 throughout. Neurologic: sensation intact, no focal deficit. Gait normal.",
+   ex:"Joints: {joint exam:+no synovitis with full range of motion|synovitis|reduced range of motion|see the MSK exam below}.\nStrength: {strength exam:+5/5 throughout|limited by pain|give-way weakness|focal weakness}.\nSensation and reflexes: {nerve exam:+sensation intact with normal reflexes|allodynia|stocking sensory loss|hyperreflexia|reduced reflexes}.\nSoft tissue: {soft tissue exam:+omit this line|no soft tissue tenderness|widespread tenderness|tenderness above the waist|tenderness below the waist|axial tenderness}.\nTender points: {tender points:*}\nHypermobility: {hypermobility exam:+omit this line|no hypermobility|Beighton score 5 or more|hypermobile small joints}.",
    hpi:"presenting with {presentation:widespread pain|fatigue|nonrestorative sleep|cognitive complaints} for {duration}. Pain distribution ***. Reviewed sleep, mood, exercise tolerance, prior treatments, and functional impact. Screened for inflammatory features including joint swelling, morning stiffness over one hour, rash, and constitutional symptoms, which are absent. Pertinent positives: ***.",
    npobj:"CBC ***, comprehensive metabolic panel ***, TSH ***, ESR ***, CRP ***, 25-hydroxyvitamin D ***, creatine kinase ***.\nAdditional serologies obtained only where clinically indicated: ***.\nWidespread Pain Index *** and Symptom Severity Scale *** if scored."}
 
@@ -6271,7 +6275,7 @@ DEFAULT_DATA.codes = DEFAULT_DATA.codes.concat([
 // Lifestyle phrases sit in their own category, so counseling leads with the drug and disease phrases.
 const LIFE_PHRASES = ["p-lifestyle", "p-life-visit", "p-life-food", "p-life-move", "p-life-sleep", "p-life-tob", "p-life-wt", "p-life-plan", "p-life-decline", "p-life-fu"];
 (function(){ (DEFAULT_DATA.phrases || []).forEach(p=>{ if (LIFE_PHRASES.indexOf(p.id) > -1 && p.cat === "Counseling") p.cat = "Lifestyle"; }); })();
-(function(){ DEFAULT_DATA.version = 60; })();
+(function(){ DEFAULT_DATA.version = 61; })();
 // ====================== CORE ======================
 const KEY = "rheumpad_v1";
 let DATA, FAVS, PRECHART, META = {};
@@ -6687,6 +6691,15 @@ function loadState(){
           if (typeof sec.body !== "string" || sec.body.indexOf(P60[0]) < 0) return;
           sec.body = sec.body.split("\n").map(l=>l === P60[0] ? P60[1] : l).join("\n");
         }); });
+      }
+      // v60 -> v61: the joint-by-joint exam starts hidden in six diseases where joints are not the focus.
+      // A usual visit saved earlier recorded the joint exam as showing only because every note showed it,
+      // so that one stored choice is cleared once. A choice saved from here on is kept.
+      if ((stored.seededVersion || 1) < 61) {
+        Object.keys(META.std || {}).forEach(k=>{
+          if (!/^note:[^:]+:(op|myositis|fibro|pmrgca|ssc|anca)$/.test(k) || !META.std[k] || !META.std[k].off) return;
+          delete META.std[k].off["MSK Exam"];
+        });
       }
       // v45 -> v46: the standardized exam gained four optional lines (Neck, Jaw, Skin, Nails) that
       // start hidden. Replaced only when the stored body still hashes to the v6.9 text.
@@ -7524,9 +7537,10 @@ function pickOne(label, opts, quiet){
   return box;
 }
 // "a", "a and b", "a, b, and c"
-function joinPicks(list){
+function joinPicks(list, loose){
   if (list.length <= 1) return list.join("");
-  if (list.some(x=>x.indexOf(",") >= 0 || x.length > 30)) return list.join("; ");
+  // exam findings read as one sentence, so only a finding with its own comma brings in semicolons
+  if (list.some(x=>x.indexOf(",") >= 0 || (!loose && x.length > 30))) return list.join("; ");
   if (list.length === 2) return list[0] + " and " + list[1];
   return list.slice(0, -1).join(", ") + ", and " + list[list.length - 1];
 }
@@ -7546,13 +7560,36 @@ function collectRaw(node, forPrint){
     else if (ch.dataset && ch.dataset.multi === "1") {
       const tags = [...ch.querySelectorAll(".mpt")].sort((a,b)=>(+a.dataset.t) - (+b.dataset.t));
       const picks = tags.length ? tags : [...ch.querySelectorAll(".mp.on")];
-      out += joinPicks(picks.map(b=>[...b.childNodes].filter(x=>x.tagName !== "B").map(x=>x.nodeType === 3 ? x.data : (x.value.trim() || (forPrint ? "____" : blankMark("joint numbers")))).join("").trim()));
+      out += joinPicks(picks.map(b=>[...b.childNodes].filter(x=>x.tagName !== "B").map(x=>x.nodeType === 3 ? x.data : (x.value.trim() || (forPrint ? "____" : blankMark("joint numbers")))).join("").trim()), / exam$/.test(ch.dataset.fl || ""));
     }
+    else if (ch.classList && ch.classList.contains("gen-off")) { /* a general exam line the disease exam replaces */ }
+    else if (ch.dataset && ch.dataset.noprint === "1") { /* shown on screen only */ }
     else out += collectRaw(ch, forPrint);
   });
   return out;
 }
 function collectText(node, forPrint){ return dropOmitted(collectRaw(node, forPrint)); }
+// Wrap each line of a rendered note body in a span of its own, so one line can be struck through or hidden.
+// The text the body copies stays the same.
+function wrapLines(body){
+  const lines = []; let cur = null;
+  const open = ()=>{ cur = document.createElement("span"); cur.className = "ln"; lines.push(cur); };
+  [...body.childNodes].forEach(n=>{
+    if (n.nodeType === 3 && n.data.indexOf("\n") > -1) {
+      const parts = n.data.split("\n");
+      parts.forEach((part, i)=>{
+        const last = i === parts.length - 1;
+        if (last && part === "") return;
+        if (!cur) open();
+        cur.appendChild(document.createTextNode(last ? part : part + "\n"));
+        if (!last) cur = null;
+      });
+      n.remove();
+    } else { if (!cur) open(); cur.appendChild(n); }
+  });
+  lines.forEach(l=>body.appendChild(l));
+  return lines;
+}
 function preview(body){
   return Tok.apply(body).replace(PH_RE, (mm,a,b,c)=> a ? "["+a.trim()+"]" : (c ? "["+c.trim()+"]" : "[___]"));
 }
@@ -8054,6 +8091,8 @@ function applyModule(body, mod){
     if (!m) { out.push(ln); return; }
     const val = modValue(mod, m[1]);
     if (!val && ln.trim() === m[0]) return;            // empty block: drop the line entirely
+    // a disease exam with one line per body system sits under its heading
+    if (ln === "Focused exam: <<EX>>" && val.indexOf("\n") > -1) { out.push("Focused exam:"); out.push(val); return; }
     out.push(ln.replace(/<<([A-Z]+)>>/g, (_, k)=>modValue(mod, k)));
   });
   return testsForModule(out.join("\n").replace(/\n{3,}/g, "\n\n").trim(), mod);
@@ -8112,6 +8151,7 @@ const Composer = {
       const body = document.createElement("div"); body.className = "comp-body"; body.dataset.title = s.title; body.dataset.notitle = s.noTitle ? "1" : "0";
       body.dataset.mod = hasModule(s.body) ? "1" : "0";
       renderFillable(applyModule(s.body, null), body); sec.appendChild(body);
+      this.wireExam(body);
       // Free text at the bottom of each section. Prints at the end of the section, never saved.
       if (!/^(ID|Header|Signature)/.test(s.title)) {
         const tall = /^(HPI|Interval History)$/.test(s.title);
@@ -8149,7 +8189,7 @@ const Composer = {
   // A section's text: the filled template, then the free text. In the assessment the free text sits
   // above the billing lines, so those lines stay last.
   secText(sec){
-    const body = sec.querySelector(".comp-body"); let txt = collectText(body);
+    const body = sec.querySelector(".comp-body"); this.examDedupe(body); let txt = collectText(body);
     const ft = sec.querySelector("textarea.secfree"); const free = ft ? ft.value.trim() : "";
     if (!free) return txt;
     const L = txt.split("\n"); const k = L.findIndex(l=>/^(Problems addressed|Tests reviewed today|Tests ordered today|Other data|Risk of management): /.test(l));
@@ -8242,6 +8282,7 @@ const Composer = {
       if (v.f && v.f[s.title]) n += Std.apply(body, v.f[s.title]);
     });
     keep.forEach(([x, i])=>{ if (x.isConnected && x.selectedIndex !== i) { x.selectedIndex = i; n = Math.max(0, n - 1); } });
+    document.querySelectorAll('#composer select[title="osteoporosis medicine"]').forEach(a=>{ if (a._paint) { a.dispatchEvent(new Event("change")); } });
     return n;
   },
   paintUsual(){
@@ -8305,13 +8346,40 @@ hint.textContent = "Pick the disease first. The MSK exam grid keeps its state, a
       const body = sec.querySelector(".comp-body");
       body.innerHTML = "";
       renderFillable(applyModule(s.body, this.mod), body);
+      this.wireExam(body);
       this.wireMsk(body);
       this.wireMdm(sec);
     });
+    // the joint-by-joint exam starts hidden for a disease where joints are not the focus. One tap on the MSK Exam chip adds it.
+    t.sections.forEach((s, i)=>{ if (s.body.indexOf("<<MSKEXAM>>") > -1) this.setSection(i, !(s.off || (this.mod && this.mod.noMsk))); });
     this.wireCdai(comp);
     this.wireAgent(comp); this.wireRecords(comp);
     comp.querySelectorAll("select[data-twin]").forEach(x=>{ delete x.dataset.twin; }); this.wireTwins(comp);
     this.paintUsual();
+  },
+  // A new consult prints a general exam and a disease exam. When the disease exam speaks for a body system,
+  // the general line for that system leaves the note, so no system carries two findings. On screen the
+  // general line is struck through.
+  EXAM_COVER: {HEENT:/^(Mouth|Eyes|Ear, nose, throat|Salivary glands)/, Pulmonary:/^(Lungs|Cardiopulmonary)/, Cardiovascular:/^(Heart|Cardiopulmonary)/, Skin:/^Skin/},
+  wireExam(body){
+    if (!body) return;
+    const txt = body.textContent, at = txt.indexOf("Focused exam:");
+    if (at < 0 || !/(^|\n)(HEENT|Pulmonary|Cardiovascular|Skin): /.test(txt.slice(0, at))) return;
+    let before = true;
+    wrapLines(body).forEach(ln=>{
+      const t = ln.textContent; if (/^Focused exam:/.test(t)) before = false;
+      const m = before && /^(HEENT|Pulmonary|Cardiovascular|Skin): /.exec(t);
+      if (m) { ln.classList.add("genline"); ln.dataset.sys = m[1]; }
+    });
+    if (!body.dataset.exw) { body.dataset.exw = "1"; ["click", "change", "input", "contextmenu"].forEach(ev=>body.addEventListener(ev, ()=>setTimeout(()=>this.examDedupe(body), 0))); }
+    this.examDedupe(body);
+  },
+  examDedupe(body){
+    const gens = body ? body.querySelectorAll(".genline") : []; if (!gens.length) return;
+    gens.forEach(g=>{ g.classList.remove("gen-off"); g.title = ""; });
+    const raw = "\n" + dropOmitted(collectRaw(body, false)), i = raw.indexOf("\nFocused exam:"); if (i < 0) return;
+    const labels = raw.slice(i).split("\n").slice(2).map(l=>(/^([A-Z][^:]{1,40}):/.exec(l) || [])[1]).filter(Boolean);
+    gens.forEach(g=>{ const re = this.EXAM_COVER[g.dataset.sys]; if (re && labels.some(l=>re.test(l))) { g.classList.add("gen-off"); g.title = "The disease exam below covers this system, so this line stays out of the note."; } });
   },
   // Osteoporosis plan: picking the medicine sets the plan line, the counseling for that medicine, and the
   // rare-risk line. Counseling for denosumab shows only when denosumab is the medicine.
@@ -8321,6 +8389,30 @@ hint.textContent = "Pick the disease first. The MSK exam grid keeps its state, a
       if (ag.dataset.w) return; ag.dataset.w = "1";
       const body = ag.closest(".comp-body"); if (!body) return;
       const pick = (title, test)=>{ const s = body.querySelector('select[title="' + title + '"]'); if (!s) return; const o = [...s.options].find(x=>test(x.value)); if (o) s.value = o.value; };
+      // The plan stays short. The lines about a medicine show only once a medicine is picked, and the
+      // counseling text reads as plain sentences with one button to leave a line out or add it back.
+      if (!body.querySelector(":scope > .ln")) wrapLines(body);
+      const AUTO = ["medicine counseling", "sequence plan", "safety checks", "rare risks"];
+      const q = title=>body.querySelector('select[title="' + title + '"]');
+      const rowOf = el=>el ? el.closest(".ln") : null;
+      const paint = ()=>{
+        const none = !this.AGENT_TALK.some(([re])=>re.test(ag.value));
+        [rowOf(q("medicine plan")), rowOf(body.querySelector('.mpick[data-fl="reason for this choice"]'))].forEach(r=>{ if (r) r.classList.toggle("ln-hide", none); });
+        AUTO.forEach(title=>{
+          const s = q(title); if (!s) return;
+          if (!s._txt) {
+            s.style.display = "none";
+            const t = document.createElement("span"); t.className = "agtext"; t.dataset.noprint = "1"; const x = document.createElement("button"); x.className = "btn small agx"; x.dataset.noprint = "1";
+            s.after(t); t.after(x); s._txt = t; s._x = x;
+            x.onclick = ()=>{ if (s.value === OMIT_LINE) { if (s.dataset.auto) s.selectedIndex = +s.dataset.auto; } else s.value = OMIT_LINE; paint(); };
+          }
+          const out = s.value === OMIT_LINE, back = !!s.dataset.auto;
+          s._txt.textContent = out ? "left out of the note" : s.value; s._txt.classList.toggle("empty", out);
+          s._x.textContent = out ? "add back" : "leave out"; s._x.title = out ? "Put this line back in the note" : "Leave this line out of the note";
+          const row = rowOf(s); if (row) row.classList.toggle("ln-hide", none || (out && !back));
+        });
+      };
+      ag._paint = paint;
       ag.addEventListener("change", ()=>{
         const hit = this.AGENT_TALK.find(([re])=>re.test(ag.value));
         pick("medicine counseling", v=>hit ? v.indexOf(hit[1] + " ") === 0 : v === OMIT_LINE);
@@ -8330,7 +8422,10 @@ hint.textContent = "Pick the disease first. The MSK exam grid keeps its state, a
         pick("rare risks", v=>(hit && /bisphosphonate|zoledronic|denosumab|romosozumab/.test(hit[1])) ? v !== OMIT_LINE : v === OMIT_LINE);
         const plan = body.querySelector('select[title="medicine plan"]');
         if (plan) { if (!hit) plan.value = OMIT_LINE; else if (plan.value === OMIT_LINE) plan.value = "continue"; }
+        AUTO.forEach(title=>{ const s = q(title); if (!s) return; if (s.value === OMIT_LINE) delete s.dataset.auto; else s.dataset.auto = s.selectedIndex; });
+        paint();
       });
+      paint();
     });
   },
   // Dropdowns that are the same question asked in more than one line, such as the disease type in the
@@ -12374,6 +12469,14 @@ const SCREEN = {
 };
 
 const CHANGELOG = [
+  {v:"9.2", d:"December 2, 2026", items:[
+    "Every disease note now carries an exam built for the disease, one line per body system with tap chips. PMR and GCA covers shoulders, hips, temporal arteries, and scalp, with vision, pulses, and bruits one tap away. The typed exam blanks are gone from all twelve diseases.",
+    "Core exam lines print a normal finding. Less common lines, such as nailfold capillaries or bruits, print only after a tap. Numbers such as modified Schober, Rodnan score, and height are optional boxes.",
+    "The joint-by-joint MSK exam starts hidden in six notes: osteoporosis, myopathy, fibromyalgia, PMR and GCA, systemic sclerosis, and ANCA vasculitis. Tap the MSK Exam chip to add the joint exam. My usual visit remembers your choice.",
+    "New consult: when the disease exam covers skin, lungs, heart, or head and neck, the general line for that system is struck through on screen and stays out of the note, so no system carries two findings.",
+    "Osteoporosis plan, shorter and in a new order: diagnosis, bone density, medicine, then risk and lifestyle. The lines about a medicine show only after you pick one. Counseling, follow-on plan, safety checks, and rare risks read as plain sentences, each with a leave out button.",
+    "FRAX is one optional box. An empty FRAX box prints nothing."
+  ]},
   {v:"9.1", d:"December 2, 2026", items:[
     "Osteoporosis: the DXA table moved out of the plan. In a follow-up the table leads the Interval History. In a new consult the table leads the history details in the HPI.",
     "The plan keeps one bone density line, filled from the table: the lowest current T-score with the site and year, and the change since the prior scan. You type nothing extra.",
