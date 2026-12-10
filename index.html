@@ -200,6 +200,13 @@
   .dxaecho.empty{color:var(--muted); font-style:italic; font-size:.82rem;}
   .genline.gen-off{text-decoration:line-through; color:var(--muted); opacity:.65;}
   .ln.ln-hide{display:none;}
+  .lnlab{cursor:pointer; border-bottom:1px dotted #b9b3a4;}
+  .lnlab.lnplain{border-bottom-color:transparent;}
+  .btn.clean-btn.on{background:var(--ok-soft); border-color:var(--ok); color:var(--ok);}
+  .lnlab:hover, .lnlab:focus-visible{color:var(--accent); border-bottom-color:var(--accent);}
+  .ln.ln-off{color:var(--muted); text-decoration:line-through;}
+  .ln.ln-off > *:not(.lnlab){opacity:.4; pointer-events:none;}
+  .mpick.blank{opacity:.75;} .mpick.blank .mp[data-normal="1"]{text-decoration:line-through;}
   .agtext{color:var(--ink);} .agtext.empty{color:var(--muted); font-style:italic; font-size:.82rem;}
   .btn.small.agx{margin-left:8px; padding:1px 8px; font-size:.72rem;}
   .dxa table{border-collapse:collapse; font-size:.82rem;}
@@ -408,7 +415,7 @@
 <body>
 
 <header class="app">
-  <div class="brand"><h1>Rheum<span class="pad">Pad</span></h1><small>charting companion · no PHI · <b id="buildstamp">v9.2</b></small></div>
+  <div class="brand"><h1>Rheum<span class="pad">Pad</span></h1><small>charting companion · no PHI · <b id="buildstamp">v9.4</b></small></div>
   <div class="searchwrap"><span class="mag">&#128269;</span>
     <input id="globalsearch" type="text" autocomplete="off" placeholder="Search everything: phrases, handouts, tools, codes. Press . to start">
   </div>
@@ -897,6 +904,11 @@
       <h3>Compact exam (try it)</h3>
       <p class="hint">Each joint region in the standardized exam shows one chip reading normal. Tap add finding to open the grid for a region. The copied exam text stays the same. This switch starts off and saves in this browser.</p>
       <label class="setcheck"><input type="checkbox" id="set-compact" onchange="Std.setCompact(this.checked)"> Use the compact exam</label>
+    </div>
+    <div class="set-block">
+      <h3>Clean copy</h3>
+      <p class="hint">For an EMR with no SmartLinks. The copied note leaves out every EMR cue, such as [patient name], [vital signs], and [encounter diagnoses]. A line holding only a cue goes, and the opening sentence reads "Patient with a history of". Typed blanks such as [fill in] stay. The same switch sits at the top of every note. This switch starts off and saves in this browser.</p>
+      <label class="setcheck"><input type="checkbox" id="set-clean" onchange="Std.setClean(this.checked)"> Leave EMR cues out of the copied note</label>
     </div>
     <div class="set-block">
       <h3>Hidden and unused items</h3>
@@ -1609,17 +1621,17 @@ Los mensajes por el portal se responden en {response} días hábiles. En una eme
     "Vaccines recommended today: {vaccines recommended:+none due|PCV20|Tdap|COVID-19|influenza|Shingrix|RSV}"
   ].join("\n");
 
-  const MONITOR = "- CBC, CMP every {monitoring interval:6 weeks|8 weeks|3 months|4 months|6 months} for toxicity monitoring for ***.";
+  const MONITOR = "- CBC, CMP every {monitoring interval:6 weeks|8 weeks|3 months|4 months|6 months} for toxicity monitoring for {current medicines:~?@meds}.";
 
   const RTC = "Return to clinic for follow-up in {return interval:4 weeks|6 weeks|2 months|3 months|4 months|6 months|12 months}.";
 
   const INTERVAL_TAIL = [
     "Interval Events:",
-    "- Medication changes: {medication changes:~none|dose increased|dose decreased|new medication started|medication stopped|missed doses}",
-    "- Infections/illnesses: {infections:~none|upper respiratory infection|sinusitis|urinary tract infection|COVID-19|shingles|pneumonia}",
-    "- ER visits/hospitalizations: {ER visits:~none|ER visit|hospitalization}",
-    "- Medication side effects: {side effects:~none|nausea|fatigue after the dose|oral ulcers|hair thinning|headache|injection site reaction}",
-    "Currently on ***, tolerating {tolerating:well|with mild side effects|poorly}. {side effect review:No side effects (GI, headaches, oral ulcers, abnormal bleeding).|Side effects as noted above.}"
+    "- Medication changes: {medication changes:+omit this line|none|dose increased|dose decreased|new medication started|medication stopped|missed doses}{medication change details:?, }",
+    "- Infections/illnesses: {infections:+omit this line|none|upper respiratory infection|sinusitis|urinary tract infection|COVID-19|shingles|pneumonia}{infection details:?, }",
+    "- ER visits/hospitalizations: {ER visits:+omit this line|none|ER visit|hospitalization}{visit details:?, }",
+    "- Medication side effects: {side effects:+omit this line|none|nausea|fatigue after the dose|oral ulcers|hair thinning|headache|injection site reaction}{side effect details:?, }",
+    "Currently on {current medicines:~?@meds}, tolerating {tolerating:well|with mild side effects|poorly}. {side effect review:No side effects (GI, headaches, oral ulcers, abnormal bleeding).|Side effects as noted above.}"
   ].join("\n");
 
   const ROSPMH = [
@@ -1718,7 +1730,7 @@ Los mensajes por el portal se responden en {response} días hábiles. En una eme
    ser:"RF: ***\nCCP: ***\nANA: ***",
    ap:[
      "{serostatus2:Seropositive|Seronegative} rheumatoid arthritis, {activity:in remission|low disease activity|moderate disease activity|high disease activity} by CDAI of ***.",
-     "- {action:Continue current regimen|Escalate therapy|Taper therapy|Switch mechanism of action}: ***",
+     "- {action:Continue current regimen|Escalate therapy|Taper therapy|Switch mechanism of action}: {current medicines:~?@meds}",
      "- Treat-to-target discussed. Goal is remission or low disease activity by CDAI at each visit.",
      "- Erosive disease: {erosive:no radiographic erosions|erosions present|not yet imaged}. Hand and foot radiographs {films:not indicated today|ordered today|due in 12 months}."
    ].join("\n"),
@@ -1784,7 +1796,7 @@ Los mensajes por el portal se responden en {response} días hábiles. En una eme
    ap:[
      "Psoriatic arthritis, {domain:peripheral|axial|peripheral and axial} predominant, {activity:in remission|low disease activity|moderate disease activity|high disease activity}.",
      "- Domains active today: {domains:peripheral arthritis|enthesitis|dactylitis|axial disease|skin|nail disease}.",
-     "- {action:Continue current regimen|Escalate therapy|Switch mechanism of action}: ***",
+     "- {action:Continue current regimen|Escalate therapy|Switch mechanism of action}: {current medicines:~?@meds}",
      "- Target is minimal disease activity. Skin and joint control coordinated with dermatology as needed.",
      "- Cardiometabolic risk reviewed: weight, lipids, blood pressure, and glucose with primary care."
    ].join("\n"),
@@ -1809,7 +1821,7 @@ Los mensajes por el portal se responden en {response} días hábiles. En una eme
    ser:"HLA-B27: ***\nRF: ***\nCCP: ***",
    ap:[
      "{axtype2:Radiographic|Non-radiographic} axial spondyloarthritis, {activity:inactive disease|low disease activity|high disease activity} by ASDAS of ***.",
-     "- {action:Continue current regimen|Escalate to a biologic|Optimize NSAID therapy|Switch mechanism of action}: ***",
+     "- {action:Continue current regimen|Escalate to a biologic|Optimize NSAID therapy|Switch mechanism of action}: {current medicines:~?@meds}",
      "- Daily spinal extension and postural exercise reinforced. Physical therapy {pt:ongoing|referred today|declined}.",
      "- Counseled to report acute eye pain, redness, or photophobia for urgent ophthalmologic evaluation.",
      "- Smoking cessation reviewed where applicable."
@@ -6275,7 +6287,130 @@ DEFAULT_DATA.codes = DEFAULT_DATA.codes.concat([
 // Lifestyle phrases sit in their own category, so counseling leads with the drug and disease phrases.
 const LIFE_PHRASES = ["p-lifestyle", "p-life-visit", "p-life-food", "p-life-move", "p-life-sleep", "p-life-tob", "p-life-wt", "p-life-plan", "p-life-decline", "p-life-fu"];
 (function(){ (DEFAULT_DATA.phrases || []).forEach(p=>{ if (LIFE_PHRASES.indexOf(p.id) > -1 && p.cat === "Counseling") p.cat = "Lifestyle"; }); })();
-(function(){ DEFAULT_DATA.version = 61; })();
+// Consult plans. A new patient gets a plan written for a first visit: what supports the diagnosis, where the
+// patient stands against criteria, what starts today, screening, counseling, and referrals. Every line
+// after the diagnosis waits for a tap. Tests ordered stay on the billing line under the plan.
+(function(){
+  const NP = {
+ "ra": [
+  "- Supporting features: {supporting features:+omit this line|symmetric small joint synovitis|morning stiffness over 60 minutes|positive RF|positive anti-CCP|elevated ESR or CRP|erosions on radiographs|symptoms over 6 weeks}",
+  "- Classification: {classification:omit this line|meets 2010 ACR/EULAR criteria|does not yet meet 2010 ACR/EULAR criteria}",
+  "- Disease activity: {disease activity:omit this line|low|moderate|high}{CDAI score:?, CDAI }",
+  "- Poor prognostic factors: {poor prognostic factors:+omit this line|none|high titer RF or anti-CCP|erosions|high disease activity|extra-articular disease}",
+  "- Treatment: {treatment plan:+omit this line|no medicine until results return|start methotrexate with folic acid|start hydroxychloroquine|start sulfasalazine|start leflunomide|prednisone bridge with a taper|NSAID as needed|continue the current DMARD}",
+  "- Medicine started today: {current medicines:~?@meds}",
+  "- Screening before treatment: {screening before treatment:+omit this line|hepatitis B and C serologies|TB screening|baseline CBC and CMP|chest radiograph|baseline eye exam|G6PD|TPMT|pregnancy test|vaccines reviewed}",
+  "- Counseling: {counseling:+omit this line|diagnosis and expected course reviewed|treatment options with risks and benefits reviewed|medicine handout given|treat-to-target approach explained|pregnancy and contraception reviewed|alcohol limits on methotrexate reviewed|smoking cessation advised}",
+  "- Referrals: {referrals:+omit this line|hand therapy|physical therapy|ophthalmology|podiatry}"
+ ],
+ "sle": [
+  "- Supporting features: {supporting features:+omit this line|ANA positive|anti-dsDNA positive|anti-Smith positive|low complement|malar or discoid rash|photosensitivity|oral ulcers|inflammatory arthritis|serositis|cytopenias|proteinuria|antiphospholipid antibodies}",
+  "- Classification: {classification:omit this line|meets 2019 EULAR/ACR criteria|does not yet meet 2019 EULAR/ACR criteria}",
+  "- Organs involved: {organs involved:+omit this line|skin|joints|kidney|blood|serosa|nervous system}",
+  "- Disease activity: {disease activity:omit this line|mild|moderate|severe}",
+  "- Treatment: {treatment plan:+omit this line|no medicine until results return|start hydroxychloroquine|prednisone with a taper|topical steroid for rash|start methotrexate|start mycophenolate|start azathioprine|start belimumab|NSAID as needed}",
+  "- Medicine started today: {current medicines:~?@meds}",
+  "- Screening before treatment: {screening before treatment:+omit this line|hepatitis B and C serologies|TB screening|baseline CBC and CMP|chest radiograph|baseline eye exam|G6PD|TPMT|pregnancy test|vaccines reviewed}",
+  "- Counseling: {counseling:+omit this line|diagnosis and expected course reviewed|treatment options with risks and benefits reviewed|medicine handout given|sun protection reviewed|pregnancy planning and contraception reviewed|hydroxychloroquine eye screening explained|smoking cessation advised}",
+  "- Referrals: {referrals:+omit this line|nephrology|dermatology|ophthalmology|hematology|maternal-fetal medicine}"
+ ],
+ "psa": [
+  "- Supporting features: {supporting features:+omit this line|psoriasis|nail pitting or onycholysis|dactylitis|enthesitis|asymmetric oligoarthritis|DIP involvement|inflammatory back pain|family history of psoriasis|negative RF}",
+  "- Classification: {classification:omit this line|meets CASPAR criteria|does not yet meet CASPAR criteria}",
+  "- Domains active: {domains active:+omit this line|peripheral arthritis|axial disease|enthesitis|dactylitis|skin|nails}",
+  "- Treatment: {treatment plan:+omit this line|no medicine until results return|NSAID|start methotrexate|start a TNF inhibitor|start an IL-17 inhibitor|start an IL-23 inhibitor|start apremilast|steroid joint injection|continue dermatology treatment}",
+  "- Medicine started today: {current medicines:~?@meds}",
+  "- Screening before treatment: {screening before treatment:+omit this line|hepatitis B and C serologies|TB screening|baseline CBC and CMP|chest radiograph|baseline eye exam|G6PD|TPMT|pregnancy test|vaccines reviewed}",
+  "- Counseling: {counseling:+omit this line|diagnosis and expected course reviewed|treatment options with risks and benefits reviewed|medicine handout given|cardiovascular risk and weight reviewed|smoking cessation advised}",
+  "- Referrals: {referrals:+omit this line|dermatology|physical therapy|ophthalmology}"
+ ],
+ "axspa": [
+  "- Supporting features: {supporting features:+omit this line|inflammatory back pain|onset before age 45|HLA-B27 positive|sacroiliitis on radiographs|sacroiliitis on MRI|good response to NSAIDs|uveitis|psoriasis|inflammatory bowel disease|enthesitis|elevated CRP|family history of spondyloarthritis}",
+  "- Classification: {classification:omit this line|meets ASAS criteria|does not yet meet ASAS criteria}",
+  "- Treatment: {treatment plan:+omit this line|no medicine until results return|NSAID at a full daily dose|start a TNF inhibitor|start an IL-17 inhibitor|start a JAK inhibitor|steroid joint injection}",
+  "- Medicine started today: {current medicines:~?@meds}",
+  "- Screening before treatment: {screening before treatment:+omit this line|hepatitis B and C serologies|TB screening|baseline CBC and CMP|chest radiograph|baseline eye exam|G6PD|TPMT|pregnancy test|vaccines reviewed}",
+  "- Counseling: {counseling:+omit this line|diagnosis and expected course reviewed|treatment options with risks and benefits reviewed|medicine handout given|daily stretching and exercise reviewed|smoking cessation advised|symptoms of uveitis reviewed}",
+  "- Referrals: {referrals:+omit this line|physical therapy|ophthalmology|gastroenterology|dermatology}"
+ ],
+ "gout": [
+  "- Supporting features: {supporting features:+omit this line|podagra|recurrent flares|tophi|urate crystals on aspiration|elevated serum urate|erosions on radiographs|rapid onset with full resolution|kidney stones}",
+  "- Flare today: {flare today:omit this line|no active flare|active flare}",
+  "- Reasons for urate lowering: {reasons for urate lowering:+omit this line|2 or more flares a year|tophi|joint damage on radiographs|chronic kidney disease stage 3 or higher|serum urate over 9 mg/dL|kidney stones|not indicated yet}",
+  "- Treatment: {treatment plan:+omit this line|flare treatment with colchicine|flare treatment with an NSAID|flare treatment with prednisone|steroid joint injection|start allopurinol 100 mg daily and titrate|start febuxostat|flare prophylaxis with colchicine for 3 to 6 months}",
+  "- Medicine started today: {current medicines:~?@meds}",
+  "- Target: {urate target:omit this line|serum urate under 6 mg/dL|serum urate under 5 mg/dL with tophi}",
+  "- Counseling: {counseling:+omit this line|diagnosis and expected course reviewed|treatment options with risks and benefits reviewed|medicine handout given|diet and alcohol reviewed|hydration advised|flares early in urate lowering explained|lifelong treatment explained|diuretic and medicine review}",
+  "- Referrals: {referrals:+omit this line|nephrology|nutrition|podiatry}"
+ ],
+ "pmrgca": [
+  "- Supporting features: {supporting features:+omit this line|bilateral shoulder pain and stiffness|hip girdle pain and stiffness|morning stiffness over 45 minutes|age over 50|elevated ESR or CRP|rapid response to prednisone|new headache|scalp tenderness|jaw claudication|visual symptoms|limb claudication|temporal artery abnormality}",
+  "- Giant cell arteritis: {GCA assessment:omit this line|no cranial or visual symptoms today|suspected with urgent workup arranged|confirmed}",
+  "- Treatment: {treatment plan:+omit this line|no medicine until results return|start prednisone at a PMR dose|start prednisone 40 to 60 mg daily|same-day prednisone for visual symptoms|start tocilizumab|start sarilumab|start methotrexate|written prednisone taper given}",
+  "- Medicine started today: {current medicines:~?@meds}",
+  "- Protection on glucocorticoids: {glucocorticoid protection:+omit this line|calcium and vitamin D|DXA ordered|bone medicine started|blood pressure and glucose checks|PJP prophylaxis|vaccines reviewed}",
+  "- Counseling: {counseling:+omit this line|diagnosis and expected course reviewed|treatment options with risks and benefits reviewed|medicine handout given|urgent symptoms of giant cell arteritis reviewed|steroid side effects reviewed|relapse during the taper explained}",
+  "- Referrals: {referrals:+omit this line|ophthalmology|surgery for temporal artery biopsy|physical therapy}"
+ ],
+ "sjogren": [
+  "- Supporting features: {supporting features:+omit this line|dry eyes|dry mouth|SSA positive|positive Schirmer test|abnormal ocular staining|low salivary flow|positive lip biopsy|parotid enlargement|ANA positive|RF positive}",
+  "- Classification: {classification:omit this line|meets 2016 ACR/EULAR criteria|does not yet meet 2016 ACR/EULAR criteria}",
+  "- Extraglandular features: {extraglandular features:+omit this line|none|arthritis|rash or purpura|neuropathy|interstitial lung disease|kidney involvement|cytopenias|fatigue}",
+  "- Lymphoma risk features: {lymphoma risk features:+omit this line|none|persistent parotid swelling|purpura|low C4|cryoglobulins|monoclonal protein|lymphadenopathy}",
+  "- Treatment: {treatment plan:+omit this line|preservative-free artificial tears|saliva substitutes and sugar-free lozenges|start pilocarpine|start cevimeline|start hydroxychloroquine|prescription fluoride through the dentist}",
+  "- Medicine started today: {current medicines:~?@meds}",
+  "- Counseling: {counseling:+omit this line|diagnosis and expected course reviewed|treatment options with risks and benefits reviewed|medicine handout given|dental care every 6 months advised|symptoms of lymphoma reviewed|medicines that worsen dryness reviewed|pregnancy counseling for SSA antibodies}",
+  "- Referrals: {referrals:+omit this line|ophthalmology|dentistry|ENT for lip biopsy|pulmonology|neurology}"
+ ],
+ "myositis": [
+  "- Supporting features: {supporting features:+omit this line|proximal weakness|elevated CK|heliotrope rash|Gottron papules|mechanic hands|myositis-specific antibody|myopathic EMG|muscle edema on MRI|muscle biopsy findings|interstitial lung disease|dysphagia|statin exposure}",
+  "- Classification: {classification:omit this line|meets 2017 EULAR/ACR criteria|does not yet meet 2017 EULAR/ACR criteria}",
+  "- Severity features: {severity features:+omit this line|none|dysphagia|respiratory muscle weakness|interstitial lung disease|rapid progression|unable to rise from a chair}",
+  "- Cancer screening: {cancer screening plan:omit this line|age-appropriate screening up to date|age-appropriate screening ordered|CT of the chest abdomen and pelvis ordered|not indicated}",
+  "- Treatment: {treatment plan:+omit this line|no medicine until results return|prednisone 1 mg/kg daily|start methotrexate|start azathioprine|start mycophenolate|IVIG|start rituximab|hydroxychloroquine for skin|topical steroid for skin|stop the statin}",
+  "- Medicine started today: {current medicines:~?@meds}",
+  "- Protection on glucocorticoids: {glucocorticoid protection:+omit this line|calcium and vitamin D|DXA ordered|bone medicine started|blood pressure and glucose checks|PJP prophylaxis|vaccines reviewed}",
+  "- Screening before treatment: {screening before treatment:+omit this line|hepatitis B and C serologies|TB screening|baseline CBC and CMP|chest radiograph|baseline eye exam|G6PD|TPMT|pregnancy test|vaccines reviewed}",
+  "- Counseling: {counseling:+omit this line|diagnosis and expected course reviewed|treatment options with risks and benefits reviewed|medicine handout given|sun protection reviewed|swallowing precautions reviewed|steroid side effects reviewed}",
+  "- Referrals: {referrals:+omit this line|neurology for EMG|surgery for muscle biopsy|pulmonology|dermatology|speech and swallow therapy|physical therapy}"
+ ],
+ "ssc": [
+  "- Supporting features: {supporting features:+omit this line|Raynaud phenomenon|skin thickening of the fingers|skin thickening proximal to the MCPs|digital ulcers or pitting scars|telangiectasias|abnormal nailfold capillaries|anticentromere antibody|anti-Scl-70 antibody|anti-RNA polymerase III antibody|interstitial lung disease|pulmonary hypertension|reflux or dysphagia}",
+  "- Classification: {classification:omit this line|meets 2013 ACR/EULAR criteria|does not yet meet 2013 ACR/EULAR criteria}",
+  "- Organs involved: {organs involved:+omit this line|none found yet|interstitial lung disease|pulmonary hypertension|gastrointestinal|kidney|heart|muscle|digital ulcers}",
+  "- Treatment: {treatment plan:+omit this line|no medicine until results return|calcium channel blocker for Raynaud|PDE5 inhibitor for Raynaud or ulcers|proton pump inhibitor|start mycophenolate|start methotrexate for skin|start tocilizumab|start nintedanib|start rituximab|wound care for digital ulcers}",
+  "- Medicine started today: {current medicines:~?@meds}",
+  "- Screening before treatment: {screening before treatment:+omit this line|hepatitis B and C serologies|TB screening|baseline CBC and CMP|chest radiograph|baseline eye exam|G6PD|TPMT|pregnancy test|vaccines reviewed}",
+  "- Counseling: {counseling:+omit this line|diagnosis and expected course reviewed|treatment options with risks and benefits reviewed|medicine handout given|cold avoidance and hand warming reviewed|smoking cessation advised|home blood pressure checks advised|skin care and stretching reviewed}",
+  "- Referrals: {referrals:+omit this line|pulmonology|cardiology|gastroenterology|occupational therapy|wound care}"
+ ],
+ "anca": [
+  "- Supporting features: {supporting features:+omit this line|sinus or nasal disease|pulmonary nodules or infiltrates|alveolar hemorrhage|glomerulonephritis|palpable purpura|mononeuritis multiplex|asthma with eosinophilia|PR3-ANCA positive|MPO-ANCA positive|biopsy showing vasculitis}",
+  "- Severity: {severity:omit this line|organ or life threatening|not organ threatening}",
+  "- Organs involved: {organs involved:+omit this line|ear nose and throat|lung|kidney|skin|nerve|eye|heart|gastrointestinal}",
+  "- Treatment: {treatment plan:+omit this line|no medicine until results return|induction with rituximab|induction with cyclophosphamide|prednisone with a reduced-dose taper|start avacopan|methotrexate for non-severe disease|mycophenolate for non-severe disease|mepolizumab for EGPA|pulse methylprednisolone|hospital admission arranged}",
+  "- Medicine started today: {current medicines:~?@meds}",
+  "- Protection during treatment: {protection during treatment:+omit this line|PJP prophylaxis|calcium and vitamin D|vaccines reviewed|hepatitis B and C serologies|immunoglobulin levels before rituximab|DXA ordered}",
+  "- Counseling: {counseling:+omit this line|diagnosis and expected course reviewed|treatment options with risks and benefits reviewed|medicine handout given|relapse symptoms reviewed|infection precautions reviewed|steroid side effects reviewed}",
+  "- Referrals: {referrals:+omit this line|nephrology|pulmonology|ENT|neurology|ophthalmology}"
+ ],
+ "fibro": [
+  "- Supporting features: {supporting features:+omit this line|widespread pain over 3 months|pain in 4 of 5 regions|fatigue|nonrestorative sleep|cognitive symptoms|no synovitis on exam|normal inflammatory markers}",
+  "- Classification: {classification:omit this line|meets 2016 fibromyalgia criteria|does not yet meet 2016 fibromyalgia criteria}",
+  "- Contributors: {contributors:+omit this line|none found|sleep apnea suspected|depression or anxiety|hypothyroidism|vitamin D deficiency|opioid use|statin exposure|hypermobility}",
+  "- Treatment: {treatment plan:+omit this line|graded aerobic exercise|sleep plan|cognitive behavioral therapy|start duloxetine|start pregabalin|start amitriptyline at bedtime|start cyclobenzaprine at bedtime|opioids avoided|no immunosuppression needed}",
+  "- Medicine started today: {current medicines:~?@meds}",
+  "- Counseling: {counseling:+omit this line|diagnosis and expected course reviewed|treatment options with risks and benefits reviewed|medicine handout given|explained as a pain processing condition|reassurance that the joints are not damaged|pacing of activity reviewed}",
+  "- Referrals: {referrals:+omit this line|physical therapy|sleep medicine|behavioral health|pain management}"
+ ]
+};
+  (DEFAULT_DATA.modules || []).forEach(m=>{
+    if (!NP[m.k]) return;
+    const dx = modDx(m, true, "2") || (m.dx.charAt(0).toUpperCase() + m.dx.slice(1));
+    m.npap = [dx + "{consult status:|, new diagnosis|, suspected|, established and new to this clinic}."].concat(NP[m.k]).join("\n");
+  });
+})();
+(function(){ DEFAULT_DATA.version = 62; })();
 // ====================== CORE ======================
 const KEY = "rheumpad_v1";
 let DATA, FAVS, PRECHART, META = {};
@@ -6692,6 +6827,21 @@ function loadState(){
           sec.body = sec.body.split("\n").map(l=>l === P60[0] ? P60[1] : l).join("\n");
         }); });
       }
+      // v61 -> v62: interval events wait for a tap, and the medicine is typed once. Each line is swapped
+      // only where the stored text is still the shipped text.
+      if ((stored.seededVersion || 1) < 62) {
+        const T62 = DEFAULT_DATA._blocks.INTERVAL_TAIL.split("\n");
+        const OLD62 = {
+          "- Medication changes: {medication changes:~none|dose increased|dose decreased|new medication started|medication stopped|missed doses}":T62[1],
+          "- Infections/illnesses: {infections:~none|upper respiratory infection|sinusitis|urinary tract infection|COVID-19|shingles|pneumonia}":T62[2],
+          "- ER visits/hospitalizations: {ER visits:~none|ER visit|hospitalization}":T62[3],
+          "- Medication side effects: {side effects:~none|nausea|fatigue after the dose|oral ulcers|hair thinning|headache|injection site reaction}":T62[4],
+          "Currently on ***, tolerating {tolerating:well|with mild side effects|poorly}. {side effect review:No side effects (GI, headaches, oral ulcers, abnormal bleeding).|Side effects as noted above.}":T62[5]};
+        (DATA.templates || []).forEach(t=>{ (t.sections || []).forEach(sec=>{
+          if (typeof sec.body !== "string" || sec.body.indexOf("Interval Events:") < 0) return;
+          sec.body = sec.body.split("\n").map(l=>Object.prototype.hasOwnProperty.call(OLD62, l) ? OLD62[l] : l).join("\n");
+        }); });
+      }
       // v60 -> v61: the joint-by-joint exam starts hidden in six diseases where joints are not the focus.
       // A usual visit saved earlier recorded the joint exam as showing only because every note showed it,
       // so that one stored choice is cleared once. A choice saved from here on is kept.
@@ -6897,7 +7047,32 @@ const Tok = {
   }
 };
 
+// Clean copy. Outside Epic, an EMR cue such as [patient name] or [vital signs] is a reminder nobody fills.
+// With clean copy on, the copied note leaves every cue out: a line holding only cues goes, and a sentence
+// built around a cue is reworded. Typed blanks such as [fill in] stay, since those still need an answer.
+function cleanCues(text){
+  if (!text || !(META && META.cleanCopy) || Tok.mode() === "epic") return text;
+  const cues = Object.keys(TOKENS).map(k=>TOKENS[k][1]).filter(c=>/^\[[^\]]+\]$/.test(c)).concat(["[your name and credentials]"]);
+  let t = text
+    .replace(/\[patient name\] is an? \[age\] \[sex\],? referred by \[referring provider\] for/g, "Patient referred for")
+    .replace(/\[patient name\] is an? \[age\] \[sex\],? /g, "Patient ")
+    .replace(/(^|\n|: )\[patient name\] (?=is |was |presents|returns)/g, "$1Patient ")
+    .replace(/DOLV: \[date of last visit\], at which time/g, "At the last visit,")
+    .replace(/ ?\[additional findings\]/g, "");
+  const out = t.split("\n").map(line=>{
+    if (/: \[ {2,}\]\s*$/.test(line) || /\[ \]/.test(line)) return OFF_LINE;      // empty lab and screening cues
+    if (!cues.some(c=>line.indexOf(c) > -1)) return line;
+    let bare = line; cues.forEach(c=>{ bare = bare.split(c).join(""); });
+    // nothing left but labels and spacing: the whole line was a cue
+    if (!bare.replace(/[A-Za-z ,\/&-]*:/g, "").replace(/[\s.,]/g, "")) return OFF_LINE;
+    return bare.replace(/ {2,}/g, " ").replace(/ ([.,])/g, "$1").replace(/\s+$/, "");
+  }).join("\n");
+  return dropOmitted(out).replace(/\n{3,}/g, "\n\n").replace(/^\n+|\n+$/g, "");
+}
+
 // ---------- Fill-in rendering ----------
+// Medicines offered in every medicine box. Any other name is typed in.
+const MEDLIST = "methotrexate|hydroxychloroquine|sulfasalazine|leflunomide|azathioprine|mycophenolate|adalimumab|etanercept|infliximab|certolizumab|golimumab|tocilizumab|sarilumab|abatacept|rituximab|tofacitinib|upadacitinib|baricitinib|secukinumab|ixekizumab|bimekizumab|ustekinumab|guselkumab|risankizumab|apremilast|belimumab|anifrolumab|voclosporin|tacrolimus|cyclophosphamide|IVIG|avacopan|mepolizumab|prednisone|allopurinol|febuxostat|colchicine|duloxetine|pregabalin";
 const PH_RE = /\{([^{}|:]+):([^{}]*)\}|\{([^{}|:]+)\}|\*\*\*/g;
 let DL_N = 0;
 let MP_T = 0;   // tap counter so multi-pick findings copy in the order you tapped them
@@ -6932,7 +7107,7 @@ function regionWidget(label, opts){
   const ROM = normalRom ? RX.ROM.map(([v, t])=>[v, v === "full" ? "normal range of motion" : t]) : RX.ROM;
   const box = document.createElement("span"); box.className = "rx"; box.dataset.region = "1"; box.title = label + ": the same controls for every joint, left to right: tenderness, swelling, range of motion, extras";
   const state = { R: fresh(), L: fresh(), notExamined: false };
-  function fresh(){ return { tender:"none", swell:"none", rom:"full", extras:new Set(), negs:new Set(), joints:"" }; }
+  function fresh(){ return { tender:"none", swell:"none", rom:"full", extras:new Set(), negs:new Set(), joints:"", sjoints:"" }; }
   const seg = (sideState, key, list, title)=>{
     const g = document.createElement("span"); g.className = "rxseg"; g.title = title;
     list.forEach(([v, t])=>{
@@ -6950,6 +7125,7 @@ function regionWidget(label, opts){
       const abn = state[sd].tender !== "none" || state[sd].swell !== "none" || state[sd].rom !== "full" || state[sd].extras.size > 0 || state[sd].negs.size > 0;
       rows[sd].classList.toggle("abn", abn);
       const jb = rows[sd].querySelector(".rxj"); if (jb) jb.style.display = (numbered && (state[sd].tender !== "none" || state[sd].swell !== "none")) ? "" : "none";
+      const sb = rows[sd].querySelector(".rxsj"); if (sb) sb.style.display = (numbered && state[sd].tender !== "none" && state[sd].swell !== "none") ? "" : "none";
     });
     box.classList.toggle("ne", state.notExamined);
     box.dispatchEvent(new CustomEvent("rxchange", {bubbles:true}));
@@ -6968,17 +7144,19 @@ function regionWidget(label, opts){
     if (state.notExamined) return out;
     ["R","L"].forEach(sd=>{
       const st = state[sd];
-      const n = numbered ? (st.joints.trim() ? listed(st.joints) || 1 : JOINTS[noun] || 1) : 1;
+      // the swollen box is its own list. Left blank, swelling follows the joints in the first box.
+      const count = txt=>numbered ? (txt.trim() ? listed(txt) || 1 : JOINTS[noun] || 1) : 1;
+      const n = count(st.joints), ns = count(st.sjoints.trim() ? st.sjoints : st.joints);
       if (st.tender !== "none") { out.tender += n; if (IN28) out.tender28 += n; }
-      if (st.swell !== "none") { out.swollen += n; if (IN28) out.swollen28 += n; }
+      if (st.swell !== "none") { out.swollen += ns; if (IN28) out.swollen28 += ns; }
     });
     return out;
   };
   const ne = document.createElement("span"); ne.className = "rxc rxne"; ne.textContent = "not examined"; ne.setAttribute("role", "button");
   ne.onclick = ()=>{ state.notExamined = !state.notExamined; ne.classList.toggle("on", state.notExamined); const n = box.querySelector(".rxnorm"); if (n) n.classList.toggle("on", !state.notExamined); sync(); };
   const same = document.createElement("span"); same.className = "rxc rxsame"; same.textContent = "L same as R"; same.title = "copy the right side to the left"; same.setAttribute("role", "button");
-  same.onclick = ()=>{ state.L = { tender:state.R.tender, swell:state.R.swell, rom:state.R.rom, extras:new Set(state.R.extras), negs:new Set(state.R.negs), joints:state.R.joints }; build(); sync(); };
-  const plain = sd=>{ const st = state[sd]; return st.tender === "none" && st.swell === "none" && st.rom === "full" && !st.extras.size && !st.negs.size && !st.joints.trim(); };
+  same.onclick = ()=>{ state.L = { tender:state.R.tender, swell:state.R.swell, rom:state.R.rom, extras:new Set(state.R.extras), negs:new Set(state.R.negs), joints:state.R.joints, sjoints:state.R.sjoints }; build(); sync(); };
+  const plain = sd=>{ const st = state[sd]; return st.tender === "none" && st.swell === "none" && st.rom === "full" && !st.extras.size && !st.negs.size && !st.joints.trim() && !st.sjoints.trim(); };
   const build = ()=>{
     box.textContent = "";
     // Compact exam (Settings): a region with no finding shows one chip. A tap opens the grid.
@@ -7016,8 +7194,13 @@ function regionWidget(label, opts){
       if (numbered) {
         const j = document.createElement("span"); j.className = "rxj"; j.appendChild(document.createTextNode("joints "));
         const inp = document.createElement("input"); inp.type = "text"; inp.className = "mpn"; inp.placeholder = "2 and 3"; inp.size = 6; inp.title = "which " + RX.plural(noun) + " (blank means all)"; inp.value = state[sd].joints;
-        inp.addEventListener("input", ()=>{ state[sd].joints = inp.value; });
+        inp.addEventListener("input", ()=>{ state[sd].joints = inp.value; box.dispatchEvent(new CustomEvent("rxchange", {bubbles:true})); });
         j.appendChild(inp); row.appendChild(j);
+        // a second box for the swollen joints, shown when a side is both tender and swollen
+        const sj = document.createElement("span"); sj.className = "rxj rxsj"; sj.appendChild(document.createTextNode("swollen "));
+        const sin = document.createElement("input"); sin.type = "text"; sin.className = "mpn"; sin.placeholder = "same"; sin.size = 6; sin.title = "which " + RX.plural(noun) + " are swollen (blank means the same joints as the first box)"; sin.value = state[sd].sjoints;
+        sin.addEventListener("input", ()=>{ state[sd].sjoints = sin.value; box.dispatchEvent(new CustomEvent("rxchange", {bubbles:true})); });
+        sj.appendChild(sin); row.appendChild(sj);
       }
       box.appendChild(row);
     });
@@ -7061,7 +7244,14 @@ function regionWidget(label, opts){
     if (!noSwell || st.swell !== "none") bits.push(word(RX.SWELL, st.swell));
     const ex = extraBits(st);
     let text;
-    if (numbered && st.joints.trim() && (st.tender !== "none" || st.swell !== "none")) {
+    const tj = st.joints.trim(), sj = st.sjoints.trim();
+    if (numbered && sj && sj !== tj && st.tender !== "none" && st.swell !== "none") {
+      // tender joints and swollen joints named apart
+      const tb = [word(RX.TENDER, st.tender)]; if (!noRom) tb.push(word(ROM, st.rom));
+      text = sideName + " " + (tj ? noun + " " + tj : RX.plural(noun)) + " " + uniq(tb).join(", ") + ", " + sideName + " " + noun + " " + sj + " with " + word(RX.SWELL, st.swell);
+      if (tj) text += ", remaining " + sideName + " " + RX.plural(noun) + " nontender without synovitis";
+      if (ex.length) text += ", " + ex.join(", ");
+    } else if (numbered && st.joints.trim() && (st.tender !== "none" || st.swell !== "none")) {
       if (!noRom) bits.push(word(ROM, st.rom));
       text = sideName + " " + noun + " " + st.joints.trim() + " " + uniq(bits).join(", ") + ", remaining " + sideName + " " + RX.plural(noun) + " nontender without synovitis";
       if (ex.length) text += ", " + ex.join(", ");
@@ -7074,10 +7264,10 @@ function regionWidget(label, opts){
   };
   const sameState = ()=>{
     const a = state.R, b = state.L;
-    return a.tender === b.tender && a.swell === b.swell && a.rom === b.rom && a.joints.trim() === b.joints.trim() && a.extras.size === b.extras.size && [...a.extras].every(x=>b.extras.has(x)) && a.negs.size === b.negs.size && [...a.negs].every(x=>b.negs.has(x));
+    return a.tender === b.tender && a.swell === b.swell && a.rom === b.rom && a.joints.trim() === b.joints.trim() && a.sjoints.trim() === b.sjoints.trim() && a.extras.size === b.extras.size && [...a.extras].every(x=>b.extras.has(x)) && a.negs.size === b.negs.size && [...a.negs].every(x=>b.negs.has(x));
   };
   box._out = forPrint=>{
-    if (state.notExamined) return "not examined.";
+    if (state.notExamined) return OMIT_LINE;   // a region you did not examine stays out of the note
     const r = sideText("R", forPrint), l = sideText("L", forPrint);
     if (!r.abn && !l.abn) {
       const bits = ["nontender"]; if (!noSwell) bits.push("no synovitis");
@@ -7098,7 +7288,7 @@ function regionWidget(label, opts){
       const x = v[sd] || {};
       const known = e=>extras.some(k=>k.pos === e);
       state[sd] = { tender:okv(RX.TENDER, x.tender, "none"), swell:okv(RX.SWELL, x.swell, "none"), rom:noRom ? "full" : okv(ROM, x.rom, "full"),
-                    extras:new Set((x.extras || []).filter(known)), negs:new Set((x.negs || []).filter(known)), joints:"" };
+                    extras:new Set((x.extras || []).filter(known)), negs:new Set((x.negs || []).filter(known)), joints:"", sjoints:"" };
     });
     state.notExamined = !!v.ne; box._open = false; ne.classList.toggle("on", state.notExamined); build(); sync();
   };
@@ -7114,10 +7304,11 @@ function jointCountWidget(label){
   const auto = document.createElement("span"); auto.className = "rxc rxne"; auto.textContent = "auto"; auto.title = "resum from the grids"; auto.setAttribute("role", "button"); box.appendChild(auto);
   const send = document.createElement("span"); send.className = "rxc"; send.textContent = "send to DAS28 and CDAI"; send.title = "open the calculator with the 28-joint counts filled"; send.setAttribute("role", "button"); box.appendChild(send);
   let manual = false, last = {tender:0, swollen:0, tender28:0, swollen28:0};
+  const hostOf = ()=>{ let h = box.parentNode; if (h && h.classList && h.classList.contains("ln")) h = h.parentNode; return h; };
   const sum = ()=>{
-    const host = box.parentNode; if (!host) return;
+    const host = hostOf(); if (!host) return;
     const t = {tender:0, swollen:0, tender28:0, swollen28:0};
-    host.querySelectorAll(".rx").forEach(r=>{ if (typeof r._counts === "function") { const c = r._counts(); Object.keys(t).forEach(k=>{ t[k] += c[k]; }); } });
+    host.querySelectorAll(".rx").forEach(r=>{ if (r.closest(".ln-off")) return; if (typeof r._counts === "function") { const c = r._counts(); Object.keys(t).forEach(k=>{ t[k] += c[k]; }); } });
     last = t;
     if (!manual) { tj.value = t.tender; sj.value = t.swollen; }
     sub.textContent = "(28-joint set: " + t.tender28 + " tender, " + t.swollen28 + " swollen)";
@@ -7129,7 +7320,7 @@ function jointCountWidget(label){
   auto.onclick = ()=>{ manual = false; sum(); };
   send.onclick = ()=>{ sum(); App.closeModal(); App.showTab("calc"); if (typeof Calc !== "undefined") { Calc.current = "das28"; Calc.render(); document.querySelectorAll("#calc-pick .chip[data-id]").forEach(c=>c.classList.toggle("on", c.dataset.id === "das28")); if (Calc.f.tjc) { Calc.f.tjc.value = last.tender28; Calc.f.sjc.value = last.swollen28; Calc.update(); } } toast("28-joint counts sent: " + last.tender28 + " tender, " + last.swollen28 + " swollen"); };
   // listen once the widget is in the document
-  setTimeout(()=>{ const host = box.parentNode; if (host) { host.addEventListener("rxchange", sum); sum(); } }, 0);
+  setTimeout(()=>{ const host = hostOf(); if (host) { host.addEventListener("rxchange", sum); host.addEventListener("click", ()=>setTimeout(sum, 0)); sum(); } }, 0);
   box._out = ()=>{
     const t = +tj.value || 0, sw = +sj.value || 0;
     return "Tender joint count " + t + " (TJC28 " + last.tender28 + "), swollen joint count " + sw + " (SJC28 " + last.swollen28 + ").";
@@ -7223,7 +7414,8 @@ const Std = {
   clear(id){ if (META.std) delete META.std[id]; saveState(); },
   use(id, fill){ return this.has(id) ? this.apply(fill, META.std[id]) : 0; },
   setCompact(on){ META.compactExam = !!on; saveState(); toast(on ? "Compact exam is on. Open a note or the .mskabn phrase to see it." : "Compact exam is off"); },
-  paintCompact(){ const cb = document.getElementById("set-compact"); if (cb) cb.checked = !!(META && META.compactExam); }
+  paintCompact(){ const cb = document.getElementById("set-compact"); if (cb) cb.checked = !!(META && META.compactExam); const cc = document.getElementById("set-clean"); if (cc) cc.checked = !!(META && META.cleanCopy); },
+  setClean(on){ META.cleanCopy = !!on; saveState(); const cc = document.getElementById("set-clean"); if (cc) cc.checked = !!on; toast(on ? "Clean copy is on. EMR cues stay out of the copied note." : "Clean copy is off. EMR cues copy with the note."); }
 };
 
 function renderFillable(body, container){
@@ -7266,15 +7458,22 @@ function renderFillable(body, container){
         // A chip already picked leaves the row, so the pick shows once. Removing the tag brings the chip back.
         // A sided finding leaves for the side picked, and returns when the side toggle moves to the other side.
         const btns = [];
+        // Tapping the green normal chip with no finding picked leaves the whole line out of the note.
+        // A second tap, or any finding, brings the line back. Rows that start at "omit this line" already wait.
+        let blank = false;
+        const canBlank = opts[0] !== OMIT_LINE;
+        if (canBlank) normal.title = "Tap to leave this line out of the note. Tap again to bring the line back.";
         const refresh = ()=>{
           const tags = [...sel.querySelectorAll(".mpt")];
-          normal.classList.toggle("on", !tags.length);
+          if (tags.length) blank = false;
+          normal.classList.toggle("on", !tags.length && !blank);
+          box.classList.toggle("blank", blank);
           btns.forEach((b, oi)=>{
             const bySide = sided && opts[oi + 1].indexOf("@") >= 0;
             b.style.display = tags.some(t=>+t.dataset.oi === oi && (!bySide || t.dataset.side === side)) ? "none" : "";
           });
         };
-        normal.onclick = ()=>{ sel.textContent = ""; box.querySelectorAll(".mp").forEach(x=>{ if (x !== normal) x.classList.remove("on"); }); refresh(); };
+        normal.onclick = ()=>{ blank = canBlank && !sel.querySelector(".mpt") ? !blank : false; sel.textContent = ""; box.querySelectorAll(".mp").forEach(x=>{ if (x !== normal) x.classList.remove("on"); }); refresh(); };
         const adders = [];
         opts.slice(1).forEach((optRaw, oi)=>{
           const parts = optRaw.split("^");
@@ -7298,8 +7497,9 @@ function renderFillable(body, container){
           box.appendChild(b);
         });
         box.dataset.fl = label;
-        box._get = ()=>[...sel.querySelectorAll(".mpt")].sort((x, y)=>(+x.dataset.t) - (+y.dataset.t)).map(t=>({i:+t.dataset.oi, n:t.dataset.neg === "1", s:t.dataset.side}));
+        box._get = ()=>blank ? [{b:1}] : [...sel.querySelectorAll(".mpt")].sort((x, y)=>(+x.dataset.t) - (+y.dataset.t)).map(t=>({i:+t.dataset.oi, n:t.dataset.neg === "1", s:t.dataset.side}));
         box._set = list=>{
+          blank = canBlank && (list || []).some(t=>t && t.b === 1);
           const keep = side; sel.textContent = ""; box._quiet = true;
           (list || []).forEach(t=>{ if (!adders[t.i]) return; side = t.s || keep; adders[t.i](!!t.n); });
           box._quiet = false; side = keep; refresh();
@@ -7340,10 +7540,13 @@ function renderFillable(body, container){
       } else if (m[2] === "&s" || m[2] === "&p") {   // one line in the plan, or a pointer, both read from the table
         container.appendChild(dxaEchoWidget(label, m[2] === "&p"));
       } else if (m[2].charAt(0) === "~") {     // editable: suggestions offered, any value accepted
-        const opts = m[2].slice(1).split("|");
+        // {label:~?a|b} starts empty, and its line stays out of the note until the box holds a value. "@meds" is the shared medicine list.
+        const wait = m[2].charAt(1) === "?";
+        let opts = m[2].slice(wait ? 2 : 1).split("|"); if (opts.length === 1 && opts[0] === "@meds") opts = MEDLIST.split("|");
         const inp = document.createElement("input");
-        inp.type = "text"; inp.value = opts[0]; inp.placeholder = label;
-        inp.title = label + ": pick from the list or type any value";
+        inp.type = "text"; inp.value = wait ? "" : opts[0]; inp.placeholder = label;
+        if (wait) inp.dataset.quiet = "1";
+        inp.title = label + (wait ? ": pick from the list or type. Left empty, the line stays out of the note. Never saved." : ": pick from the list or type any value");
         const dl = document.createElement("datalist");
         dl.id = "dl" + (++DL_N);
         opts.forEach(opt=>{ const o = document.createElement("option"); o.value = opt; dl.appendChild(o); });
@@ -7390,7 +7593,18 @@ function blankMark(label){
 // A dropdown option reading "omit this line" removes its whole line from the copied
 // or printed text, so a long plan phrase collapses to the lines that apply today.
 const OMIT_LINE = "omit this line";
+const OFF_LINE = "\u0001line left out\u0001";
 function dropOmitted(text){
+  if (text.indexOf(OFF_LINE) > -1) {
+    // lines tapped off go first. A heading whose every line was tapped off goes with them.
+    const A = text.split("\n"), gone = A.map(l=>l.indexOf(OFF_LINE) > -1);
+    A.forEach((l, i)=>{
+      if (gone[i] || !/^[A-Z][^:]{2,40}:$/.test(l.trim())) return;
+      let j = i + 1, off = 0; while (j < A.length && gone[j]) { off++; j++; }
+      if (off && (j >= A.length || A[j].trim() === "")) gone[i] = true;
+    });
+    text = A.filter((l, i)=>!gone[i]).join("\n").replace(/\n{3,}/g, "\n\n");
+  }
   if (text.indexOf(OMIT_LINE) < 0) return text;
   const L = text.split("\n"), keep = L.map(l=>l.indexOf(OMIT_LINE) < 0);
   // a heading whose whole block was omitted goes too, so no heading prints with nothing under it
@@ -7400,7 +7614,7 @@ function dropOmitted(text){
     let j = i + 1, any = false, left = false;
     while (j < L.length && L[j].trim() !== "") {
       if (!keep[j]) any = true;
-      else if (L[j].indexOf("- ") === 0) { left = true; break; }
+      else if (L[j].indexOf("- ") === 0 || /^Focused exam:$/.test(l.trim())) { left = true; break; }   // every line under the exam heading belongs to the exam
       else break;
       j++;
     }
@@ -7537,6 +7751,8 @@ function pickOne(label, opts, quiet){
   return box;
 }
 // "a", "a and b", "a, b, and c"
+// Chip rows that read as one sentence: the exam lines and the consult plan lines.
+const LOOSE_FL = / exam$|^(supporting features|poor prognostic factors|treatment plan|screening before treatment|glucocorticoid protection|protection during treatment|counseling|referrals|organs involved|domains active|extraglandular features|lymphoma risk features|severity features|reasons for urate lowering|contributors)$/;
 function joinPicks(list, loose){
   if (list.length <= 1) return list.join("");
   // exam findings read as one sentence, so only a finding with its own comma brings in semicolons
@@ -7560,9 +7776,10 @@ function collectRaw(node, forPrint){
     else if (ch.dataset && ch.dataset.multi === "1") {
       const tags = [...ch.querySelectorAll(".mpt")].sort((a,b)=>(+a.dataset.t) - (+b.dataset.t));
       const picks = tags.length ? tags : [...ch.querySelectorAll(".mp.on")];
-      out += joinPicks(picks.map(b=>[...b.childNodes].filter(x=>x.tagName !== "B").map(x=>x.nodeType === 3 ? x.data : (x.value.trim() || (forPrint ? "____" : blankMark("joint numbers")))).join("").trim()), / exam$/.test(ch.dataset.fl || ""));
+      out += !picks.length ? OMIT_LINE : joinPicks(picks.map(b=>[...b.childNodes].filter(x=>x.tagName !== "B").map(x=>x.nodeType === 3 ? x.data : (x.value.trim() || (forPrint ? "____" : blankMark("joint numbers")))).join("").trim()), LOOSE_FL.test(ch.dataset.fl || ""));
     }
     else if (ch.classList && ch.classList.contains("gen-off")) { /* a general exam line the disease exam replaces */ }
+    else if (ch.classList && ch.classList.contains("ln-off")) out += OFF_LINE + (/\n$/.test(ch.textContent) ? "\n" : "");   // a line you tapped off
     else if (ch.dataset && ch.dataset.noprint === "1") { /* shown on screen only */ }
     else out += collectRaw(ch, forPrint);
   });
@@ -7758,7 +7975,7 @@ const App = {
   isFav(kind, id){ return FAVS.includes(kind + ":" + id); },
 
   exportData(){
-    const blob = new Blob([JSON.stringify({data:DATA, favs:FAVS, prefs:{std:META.std || {}, lines:META.lines || {}, hiddenTabs:META.hiddenTabs || [], hide:META.hide || [], show:META.show || [], gone:META.gone || [], compactExam:!!META.compactExam, noteOrder:META.noteOrder === "note" ? "note" : "room", calcHidden:Array.isArray(META.calcHidden) ? META.calcHidden : null}}, null, 2)], {type:"application/json"});
+    const blob = new Blob([JSON.stringify({data:DATA, favs:FAVS, prefs:{std:META.std || {}, lines:META.lines || {}, hiddenTabs:META.hiddenTabs || [], hide:META.hide || [], show:META.show || [], gone:META.gone || [], compactExam:!!META.compactExam, cleanCopy:!!META.cleanCopy, noteOrder:META.noteOrder === "note" ? "note" : "room", calcHidden:Array.isArray(META.calcHidden) ? META.calcHidden : null}}, null, 2)], {type:"application/json"});
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
     a.download = "rheumpad-library.json";
@@ -7814,7 +8031,7 @@ const App = {
           META.hiddenTabs = Array.isArray(obj.prefs.hiddenTabs) ? obj.prefs.hiddenTabs : []; META.tabsV = 1;
           META.hide = Array.isArray(obj.prefs.hide) ? obj.prefs.hide : []; META.show = Array.isArray(obj.prefs.show) ? obj.prefs.show : [];
           META.gone = Array.isArray(obj.prefs.gone) ? obj.prefs.gone : [];
-          META.compactExam = !!obj.prefs.compactExam; META.noteOrder = obj.prefs.noteOrder === "note" ? "note" : "room";
+          META.compactExam = !!obj.prefs.compactExam; META.cleanCopy = !!obj.prefs.cleanCopy; META.noteOrder = obj.prefs.noteOrder === "note" ? "note" : "room";
           if (Array.isArray(obj.prefs.calcHidden)) META.calcHidden = obj.prefs.calcHidden; else delete META.calcHidden;
         }
         saveState(); renderAll(); Tabs.apply(); Tabs.render(); toast("Library imported");
@@ -8031,6 +8248,8 @@ function modValue(mod, key){
   // wherever the diagnosis is named, so the note never prints the umbrella name by itself.
   if (key === "DXLOWER") return modDx(mod, false) || (mod.n || "").toLowerCase();
   if (key === "DXNAME") return modDx(mod, true) || mod.n || "";
+  // the consult carries its own plan, written for a first visit
+  if (key === "AP" && mod.npap && typeof Composer !== "undefined" && Composer.tpl && Composer.tpl.id === "t3-np") return mod.npap;
   const f = MOD_MAP[key];
   return f ? (mod[f] || "") : "";
 }
@@ -8074,12 +8293,12 @@ function testsForModule(body, mod){
 }
 // The diagnosis text of a module, with its type dropdown given a fresh label (3 for sentences, 4 for
 // headings, which also get a capital). Returns null when the diagnosis has no dropdown.
-function modDx(mod, cap){
+function modDx(mod, cap, sfx){
   const m = /\{([^{}|:]+):([^{}]*)\}/.exec(mod.dx || "");
   if (!m || /^[+=*%~!?>&@]/.test(m[2])) return null;
   const opts = m[2].split("|"), up = x=>x.charAt(0).toUpperCase() + x.slice(1);
   const atStart = mod.dx.indexOf(m[0]) === 0;
-  let out = mod.dx.replace(m[0], "{" + m[1].trim() + (cap ? "4" : "3") + ":" + (cap && atStart ? opts.map(up) : opts).join("|") + "}");
+  let out = mod.dx.replace(m[0], "{" + m[1].trim() + (sfx || (cap ? "4" : "3")) + ":" + (cap && atStart ? opts.map(up) : opts).join("|") + "}");
   if (cap && !atStart) out = up(out);
   return out;
 }
@@ -8136,6 +8355,11 @@ const Composer = {
     back.onclick = ()=>Composer.close();
     const copyAll = document.createElement("button"); copyAll.className = "btn primary"; copyAll.textContent = "Copy full note";
     copyAll.onclick = ()=>Composer.copyAll();
+    const clean = document.createElement("button"); clean.className = "btn clean-btn";
+    const paintClean = ()=>{ const on = !!(META && META.cleanCopy); clean.textContent = "Clean copy: " + (on ? "on" : "off"); clean.classList.toggle("on", on); clean.title = on ? "EMR cues such as [patient name] and [vital signs] stay out of the copied note. Tap to copy the cues again." : "Tap to leave EMR cues such as [patient name] and [vital signs] out of the copied note."; };
+    clean.onclick = ()=>{ Std.setClean(!(META && META.cleanCopy)); paintClean(); };
+    paintClean();
+    if (Tok.mode() !== "epic") btns.appendChild(clean);
     btns.appendChild(back); btns.appendChild(copyAll);
     top.appendChild(h2); top.appendChild(btns); comp.appendChild(top);
     this.tpl = t; this.mod = null;
@@ -8151,7 +8375,7 @@ const Composer = {
       const body = document.createElement("div"); body.className = "comp-body"; body.dataset.title = s.title; body.dataset.notitle = s.noTitle ? "1" : "0";
       body.dataset.mod = hasModule(s.body) ? "1" : "0";
       renderFillable(applyModule(s.body, null), body); sec.appendChild(body);
-      this.wireExam(body);
+      this.wireLines(body); this.wireExam(body);
       // Free text at the bottom of each section. Prints at the end of the section, never saved.
       if (!/^(ID|Header|Signature)/.test(s.title)) {
         const tall = /^(HPI|Interval History)$/.test(s.title);
@@ -8161,7 +8385,7 @@ const Composer = {
         sec.appendChild(ft);
       }
       if (s.off) { sec.style.display = "none"; sec.dataset.off = "1"; }
-      cbtn.onclick = ()=>copyText(Composer.secText(sec));
+      cbtn.onclick = ()=>copyText(cleanCues(Composer.secText(sec)));
       if (s.body.indexOf("<<MSKEXAM>>") > -1) this.examTools(h4, body, cbtn);
       this.wireMdm(sec);
       body.querySelectorAll('input[title="msk"]').forEach(inp=>{
@@ -8181,7 +8405,7 @@ const Composer = {
     copyAll2.onclick = ()=>Composer.copyAll();
     bottom.appendChild(copyAll2); comp.appendChild(bottom);
     this.wireCdai(comp);
-    this.wireAgent(comp); this.wireRecords(comp); this.wireTwins(comp);
+    this.wireAgent(comp); this.wireRecords(comp); this.wireTwins(comp); this.wireMeds(comp);
     this.applyOrder();
     this.paintUsual();
     window.scrollTo({top:0});
@@ -8257,6 +8481,8 @@ const Composer = {
     document.querySelectorAll("#composer .comp-section[data-idx]").forEach(sec=>{
       const s = this.tpl.sections[+sec.dataset.idx]; if (!s) return;
       out.off[s.title] = sec.dataset.off === "1" ? 1 : 0;
+      // exam lines tapped off, kept by their label. A label is fixed text from the note, never something typed.
+      if (sec.querySelector(".lnlab")) (out.x = out.x || {})[s.title] = [...sec.querySelectorAll(".ln.ln-off")].map(l=>l.dataset.key).filter(Boolean);
       if (s.body.indexOf("<<MSKEXAM>>") > -1) return;
       const v = {};
       Std.controls(sec.querySelector(".comp-body")).forEach(({key, el})=>{
@@ -8280,6 +8506,7 @@ const Composer = {
       const body = sec.querySelector(".comp-body");
       if (s.body.indexOf("<<MSKEXAM>>") > -1) { n += Std.use("p-mskabn", body); return; }
       if (v.f && v.f[s.title]) n += Std.apply(body, v.f[s.title]);
+      if (v.x && v.x[s.title]) { sec.querySelectorAll(".ln[data-key]").forEach(l=>{ l.classList.toggle("ln-off", v.x[s.title].indexOf(l.dataset.key) > -1); const lab = l.querySelector(".lnlab"); if (lab) lab.title = l.classList.contains("ln-off") ? "Left out of the note. Tap to bring this line back." : "Tap to leave this line out of the note."; }); this.examDedupe(body); }
     });
     keep.forEach(([x, i])=>{ if (x.isConnected && x.selectedIndex !== i) { x.selectedIndex = i; n = Math.max(0, n - 1); } });
     document.querySelectorAll('#composer select[title="osteoporosis medicine"]').forEach(a=>{ if (a._paint) { a.dispatchEvent(new Event("change")); } });
@@ -8346,14 +8573,14 @@ hint.textContent = "Pick the disease first. The MSK exam grid keeps its state, a
       const body = sec.querySelector(".comp-body");
       body.innerHTML = "";
       renderFillable(applyModule(s.body, this.mod), body);
-      this.wireExam(body);
+      this.wireLines(body); this.wireExam(body);
       this.wireMsk(body);
       this.wireMdm(sec);
     });
     // the joint-by-joint exam starts hidden for a disease where joints are not the focus. One tap on the MSK Exam chip adds it.
     t.sections.forEach((s, i)=>{ if (s.body.indexOf("<<MSKEXAM>>") > -1) this.setSection(i, !(s.off || (this.mod && this.mod.noMsk))); });
     this.wireCdai(comp);
-    this.wireAgent(comp); this.wireRecords(comp);
+    this.wireAgent(comp); this.wireRecords(comp); this.wireMeds(comp);
     comp.querySelectorAll("select[data-twin]").forEach(x=>{ delete x.dataset.twin; }); this.wireTwins(comp);
     this.paintUsual();
   },
@@ -8361,25 +8588,70 @@ hint.textContent = "Pick the disease first. The MSK exam grid keeps its state, a
   // the general line for that system leaves the note, so no system carries two findings. On screen the
   // general line is struck through.
   EXAM_COVER: {HEENT:/^(Mouth|Eyes|Ear, nose, throat|Salivary glands)/, Pulmonary:/^(Lungs|Cardiopulmonary)/, Cardiovascular:/^(Heart|Cardiopulmonary)/, Skin:/^Skin/},
+  // Every line of a note sits in a span of its own and can be left out with one tap. Runs once per render.
+  wireLines(body){
+    if (!body || body.querySelector(":scope > .ln")) return;
+    const seen = {};
+    wrapLines(body).forEach(ln=>{
+      this.lineToggle(ln);
+      if (!ln.dataset.key) return;
+      const k = ln.dataset.key; seen[k] = (seen[k] || 0) + 1; if (seen[k] > 1) ln.dataset.key = k + "#" + seen[k];
+    });
+  },
   wireExam(body){
     if (!body) return;
     const txt = body.textContent, at = txt.indexOf("Focused exam:");
-    if (at < 0 || !/(^|\n)(HEENT|Pulmonary|Cardiovascular|Skin): /.test(txt.slice(0, at))) return;
+    if (at < 0) return;
     let before = true;
-    wrapLines(body).forEach(ln=>{
+    body.querySelectorAll(":scope > .ln").forEach(ln=>{
       const t = ln.textContent; if (/^Focused exam:/.test(t)) before = false;
       const m = before && /^(HEENT|Pulmonary|Cardiovascular|Skin): /.exec(t);
       if (m) { ln.classList.add("genline"); ln.dataset.sys = m[1]; }
     });
-    if (!body.dataset.exw) { body.dataset.exw = "1"; ["click", "change", "input", "contextmenu"].forEach(ev=>body.addEventListener(ev, ()=>setTimeout(()=>this.examDedupe(body), 0))); }
+    if (!body.dataset.exw) { body.dataset.exw = "1"; ["click", "change", "input", "contextmenu", "keydown"].forEach(ev=>body.addEventListener(ev, ()=>setTimeout(()=>this.examDedupe(body), 0))); }
     this.examDedupe(body);
+  },
+  // Any line leaves the note with one tap and returns with a second tap. A line that opens with a label
+  // ("Skin:", "- Fracture history:") toggles on the label. Any other line toggles on its first run of text.
+  // Headings and the divider stay, and a heading leaves by itself once every line under it is gone.
+  lineToggle(ln){
+    const whole = ln.textContent.replace(/\n$/, "").trim();
+    if (!whole || /^[_\s]+$/.test(whole) || /^[A-Z][A-Z &,\/]+:?$/.test(whole) || /^[A-Z][^:]{2,40}:$/.test(whole)) return;
+    const node = [...ln.childNodes].find(n=>n.nodeType === 3 && n.data.replace(/\n$/, "").trim());
+    if (!node) return;
+    const raw = node.data, text = raw.replace(/\n$/, "");
+    const m = node === ln.firstChild ? /^((?:- )?[A-Z][^:\n]{0,60}):(?= |$)/.exec(text) : null;
+    const lead = /^\s*/.exec(text)[0], shown = m ? m[1] + ":" : text.slice(lead.length).replace(/\s+$/, "");
+    const lab = document.createElement("span"); lab.className = "lnlab" + (m ? "" : " lnplain"); lab.textContent = shown; lab.setAttribute("role", "button"); lab.tabIndex = 0;
+    const paint = ()=>{ lab.title = ln.classList.contains("ln-off") ? "Left out of the note. Tap to bring this line back." : "Tap to leave this line out of the note."; };
+    const before = m ? "" : lead, rest = raw.slice(before.length + shown.length);
+    if (before) ln.insertBefore(document.createTextNode(before), node);
+    ln.insertBefore(lab, node); node.data = rest;
+    ln.dataset.key = (m ? m[1] : shown).replace(/^- /, "").slice(0, 60);
+    const flip = ()=>{ ln.classList.toggle("ln-off"); paint(); if (!m && ln.classList.contains("ln-off")) toast("Line left out of the note. Tap the line again to bring it back."); };
+    lab.onclick = flip; lab.onkeydown = e=>{ if (e.key === "Enter" || e.key === " ") { e.preventDefault(); flip(); } };
+    paint();
   },
   examDedupe(body){
     const gens = body ? body.querySelectorAll(".genline") : []; if (!gens.length) return;
     gens.forEach(g=>{ g.classList.remove("gen-off"); g.title = ""; });
     const raw = "\n" + dropOmitted(collectRaw(body, false)), i = raw.indexOf("\nFocused exam:"); if (i < 0) return;
     const labels = raw.slice(i).split("\n").slice(2).map(l=>(/^([A-Z][^:]{1,40}):/.exec(l) || [])[1]).filter(Boolean);
+    // a disease line you turned off yourself still speaks for its system, so the general line does not return in its place
+    let after = false;
+    body.querySelectorAll(".ln").forEach(ln=>{ if (/^Focused exam:/.test(ln.textContent)) { after = true; return; } if (after && ln.dataset.key && (ln.classList.contains("ln-off") || ln.querySelector(".mpick.blank"))) labels.push(ln.dataset.key); });
     gens.forEach(g=>{ const re = this.EXAM_COVER[g.dataset.sys]; if (re && labels.some(l=>re.test(l))) { g.classList.add("gen-off"); g.title = "The disease exam below covers this system, so this line stays out of the note."; } });
+  },
+  // Type the medicine once. Every medicine box in the note that is empty, or still matches, follows.
+  wireMeds(comp){
+    const all = ()=>[...comp.querySelectorAll('input[placeholder="current medicines"]')];
+    all().forEach(inp=>{
+      if (inp.dataset.med) return; inp.dataset.med = "1"; inp._prev = inp.value;
+      inp.addEventListener("input", ()=>{
+        all().forEach(o=>{ if (o === inp) return; if (!o.value.trim() || o.value === inp._prev) { o.value = inp.value; o._prev = inp.value; o.size = Math.max(o.value.length, 17); } });
+        inp._prev = inp.value;
+      });
+    });
   },
   // Osteoporosis plan: picking the medicine sets the plan line, the counseling for that medicine, and the
   // rare-risk line. Counseling for denosumab shows only when denosumab is the medicine.
@@ -8578,7 +8850,8 @@ hint.textContent = "Pick the disease first. The MSK exam grid keeps its state, a
     [...document.querySelectorAll("#composer .comp-section[data-idx] .comp-body")].sort((x, y)=>(+x.closest(".comp-section").dataset.idx) - (+y.closest(".comp-section").dataset.idx)).forEach(b=>{
       const sec = b.closest(".comp-section");
       if (sec && sec.dataset.off === "1") return;
-      const txt = this.secText(sec);
+      const txt = cleanCues(this.secText(sec));
+      if (!txt.trim()) return;      // a section that held only cues leaves a clean copy
       parts.push(b.dataset.notitle === "1" ? txt : b.dataset.title.toUpperCase() + ":\n" + txt);
     });
     copyText(parts.join("\n\n"));
@@ -12469,6 +12742,19 @@ const SCREEN = {
 };
 
 const CHANGELOG = [
+  {v:"9.4", d:"December 10, 2026", items:[
+    "Clean copy. A switch at the top of every note, and in Settings, leaves every EMR cue out of the copied note. A line holding only a cue goes, and the opening sentence reads \"Patient with a history of\". Typed blanks stay.",
+    "Type the medicine once. The regimen line, the monitoring line, and the Currently on line share one medicine box with a list of common medicines. Each of those lines stays out of the note until the box holds a medicine.",
+    "New consults carry a plan written for a first visit: supporting features, classification criteria, what starts today, screening, counseling, and referrals. Every line after the diagnosis waits for a tap. Osteoporosis keeps its own plan.",
+    "Any line of any note comes off with one tap. Tap the label at the start of a line, or the text of a line with no label. The line is struck through on screen and stays out of the note. My usual visit remembers the lines you leave out.",
+    "Interval events wait for a tap. Each of the four lines has chips and an optional detail box.",
+    "Joint exam: a second box names the swollen joints when they differ from the tender joints, and the counts follow. A region marked not examined stays out of the note."
+  ]},
+  {v:"9.3", d:"December 7, 2026", items:[
+    "Exam lines come off with one tap. Tap the green normal chip on a line to leave the line out of the note. Tap the chip again, or tap a finding, to bring the line back.",
+    "Every line in the exam also has a tappable label. Tap Cardiovascular, Psychiatric, Strength, or an EMR cue such as the physical exam cue, and the line is struck through on screen and stays out of the note.",
+    "My usual visit remembers the exam lines you leave out, by label. Nothing typed is stored."
+  ]},
   {v:"9.2", d:"December 2, 2026", items:[
     "Every disease note now carries an exam built for the disease, one line per body system with tap chips. PMR and GCA covers shoulders, hips, temporal arteries, and scalp, with vision, pulses, and bruits one tap away. The typed exam blanks are gone from all twelve diseases.",
     "Core exam lines print a normal finding. Less common lines, such as nailfold capillaries or bruits, print only after a tap. Numbers such as modified Schober, Rodnan score, and height are optional boxes.",
